@@ -1,0 +1,48 @@
+{
+  "purpose": "Audit target only. The NCCL reference preset does not establish an exact paper match.",
+  "source": "https://proceedings.mlr.press/v306/li26gx.html",
+  "table": 1,
+  "dataset": "CIFAR-100",
+  "repetitions": 2,
+  "accuracy_window_rounds": 10,
+  "metrics": {
+    "AC": {
+      "unit": "percent",
+      "mean": 42.57,
+      "reported_spread": 2.93
+    },
+    "FS": {
+      "unit": "percentage_points",
+      "mean": 27.36,
+      "reported_spread": 1.31
+    }
+  },
+  "nccl_reference_preset": {
+    "client_num_in_total": 20,
+    "client_num_per_round": 8,
+    "num_tasks": 10,
+    "comm_round": 100,
+    "epochs": 20,
+    "model": "resnet18",
+    "client_optimizer": "adam",
+    "memory_size": 300,
+    "availability": 0.8,
+    "alpha": 1,
+    "max_staleness": 25,
+    "eval_every": 1
+  },
+  "runner_defaults_to_check": {
+    "task_delay": 25,
+    "max_delay": 5,
+    "buffer_size": 1,
+    "batch_size": 32,
+    "lr": 0.001
+  },
+  "open_checks": [
+    "exact CIFAR-100 split and augmentation",
+    "replay policy and task release",
+    "projection basis refresh",
+    "acceptance and buffer drain",
+    "metric aggregation and uncertainty convention"
+  ]
+}

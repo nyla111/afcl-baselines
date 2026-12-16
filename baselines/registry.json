@@ -1,0 +1,195 @@
+[
+  {
+    "id": "fedavg-replay",
+    "label": "FedAvg + replay",
+    "role": "Synchronous stream with local exemplar replay",
+    "protocol": "survey",
+    "paper": "https://proceedings.mlr.press/v54/mcmahan17a.html",
+    "nccl_id": "fedavg"
+  },
+  {
+    "id": "fedavg-static",
+    "label": "FedAvg static",
+    "role": "Fixed-data control, no task stream",
+    "protocol": "static",
+    "paper": "https://proceedings.mlr.press/v54/mcmahan17a.html",
+    "nccl_id": "fedavg-static"
+  },
+  {
+    "id": "c2afcl",
+    "label": "C²-AFCL",
+    "role": "Cross-task calibration, per-task buffers and local replay",
+    "protocol": "asynchronous-task-arrival",
+    "paper": "https://proceedings.mlr.press/v306/li26gx.html",
+    "nccl_id": "c2afcl"
+  },
+  {
+    "id": "rc-fcl",
+    "label": "RC-FCL",
+    "role": "Asynchronous concept drift, separate evaluation protocol",
+    "protocol": "asynchronous-concept-drift",
+    "paper": "https://proceedings.mlr.press/v306/su26l.html",
+    "nccl_id": "rc-fcl"
+  },
+  {
+    "id": "re-fed",
+    "label": "Re-Fed",
+    "role": "Selective replay",
+    "protocol": "survey",
+    "paper": "https://openaccess.thecvf.com/content/CVPR2024/html/Li_Towards_Efficient_Replay_in_Federated_Incremental_Learning_CVPR_2024_paper.html",
+    "nccl_id": "re-fed"
+  },
+  {
+    "id": "fedssi",
+    "label": "FedSSI",
+    "role": "Rehearsal-free retention",
+    "protocol": "survey",
+    "paper": "https://proceedings.mlr.press/v267/li25cq.html",
+    "nccl_id": "fedssi"
+  },
+  {
+    "id": "fot",
+    "label": "FOT",
+    "role": "Projection at shared task boundaries",
+    "protocol": "survey",
+    "paper": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/cf53f12ab4ea81d942f16162f7f37e6c-Abstract-Conference.html",
+    "nccl_id": "fot"
+  },
+  {
+    "id": "fedcbdr",
+    "label": "FedCBDR",
+    "role": "Feature-statistics control",
+    "protocol": "survey",
+    "paper": "https://proceedings.neurips.cc/paper_files/paper/2025/hash/d611d06e3207330555fbc10810e70163-Abstract-Conference.html",
+    "nccl_id": "fedcbdr"
+  },
+  {
+    "id": "glfc",
+    "label": "GLFC",
+    "role": "Class-incremental retention",
+    "protocol": "survey",
+    "paper": "https://openaccess.thecvf.com/content/CVPR2022/html/Dong_Federated_Class-Incremental_Learning_CVPR_2022_paper.html",
+    "nccl_id": "glfc"
+  },
+  {
+    "id": "fedweit",
+    "label": "FedWeIT",
+    "role": "Task-specific parameter transfer",
+    "protocol": "survey",
+    "paper": "https://proceedings.mlr.press/v139/yoon21b.html",
+    "nccl_id": "fedweit"
+  },
+  {
+    "id": "target",
+    "label": "TARGET",
+    "role": "Data-free distillation",
+    "protocol": "survey",
+    "paper": "https://openaccess.thecvf.com/content/ICCV2023/html/Zhang_TARGET_Federated_Class-Continual_Learning_via_Exemplar-Free_Distillation_ICCV_2023_paper.html",
+    "nccl_id": "target"
+  },
+  {
+    "id": "special",
+    "label": "SPECIAL",
+    "role": "Domain-incremental transfer",
+    "protocol": "survey",
+    "paper": "https://proceedings.mlr.press/v306/xu26af.html",
+    "nccl_id": "special"
+  },
+  {
+    "id": "pfeddil",
+    "label": "pFedDIL",
+    "role": "Personalized domain-incremental transfer",
+    "protocol": "survey",
+    "paper": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/html/6262_ECCV_2024_paper.php",
+    "nccl_id": "pfeddil"
+  },
+  {
+    "id": "fedavg",
+    "label": "FedAvg",
+    "role": "Synchronous stream without replay",
+    "protocol": "survey",
+    "paper": "https://proceedings.mlr.press/v54/mcmahan17a.html",
+    "nccl_id": "fedavg",
+    "args": [
+      "--memory_size",
+      "0"
+    ]
+  },
+  {
+    "id": "c2afcl-stress",
+    "label": "C²-AFCL buffer check",
+    "role": "Diagnostic with K=3 and no stale updates",
+    "protocol": "asynchronous-task-arrival",
+    "paper": "https://proceedings.mlr.press/v306/li26gx.html",
+    "nccl_id": "c2afcl",
+    "args": [
+      "--buffer_size",
+      "3",
+      "--max_staleness",
+      "0"
+    ]
+  },
+  {
+    "id": "fedbuff",
+    "label": "FedBuff",
+    "role": "Buffered aggregation",
+    "protocol": "asynchronous-fl",
+    "paper": "https://proceedings.mlr.press/v151/nguyen22b.html"
+  },
+  {
+    "id": "fedasync",
+    "label": "FedAsync",
+    "role": "Immediate stale-model mixing",
+    "protocol": "asynchronous-fl",
+    "paper": "https://arxiv.org/abs/1903.03934"
+  },
+  {
+    "id": "fedspace",
+    "label": "FedSpace",
+    "role": "Asynchronous task order",
+    "protocol": "asynchronous-task-arrival",
+    "paper": "https://arxiv.org/abs/2304.03626"
+  },
+  {
+    "id": "fed-cprompt",
+    "label": "Fed-CPrompt",
+    "role": "Asynchronous prompts",
+    "protocol": "asynchronous-task-arrival",
+    "paper": "https://arxiv.org/abs/2307.04869"
+  },
+  {
+    "id": "ca2fl",
+    "label": "CA²FL",
+    "role": "Cached update calibration",
+    "protocol": "asynchronous-fl",
+    "paper": "https://proceedings.iclr.cc/paper_files/paper/2024/hash/464c70add1e8119c4301de4e1dde17b4-Abstract-Conference.html"
+  },
+  {
+    "id": "fadas",
+    "label": "FADAS",
+    "role": "Adaptive asynchronous optimization",
+    "protocol": "asynchronous-fl",
+    "paper": "https://proceedings.mlr.press/v235/wang24bv.html"
+  },
+  {
+    "id": "lorm",
+    "label": "LoRM",
+    "role": "Low-rank adapter merging",
+    "protocol": "synchronous-fcl",
+    "paper": "https://proceedings.iclr.cc/paper_files/paper/2025/hash/d79b8c42f61b51722992705022134ef3-Abstract-Conference.html"
+  },
+  {
+    "id": "fed3r",
+    "label": "Fed3R",
+    "role": "Frozen-feature ridge regression",
+    "protocol": "static",
+    "paper": "https://proceedings.mlr.press/v235/fani-24a.html"
+  },
+  {
+    "id": "fedncm",
+    "label": "FedNCM",
+    "role": "Frozen class centroids",
+    "protocol": "static",
+    "paper": "https://github.com/GwenLegate/GuidingLastLayerFLPretrain"
+  }
+]
