@@ -115,3 +115,9 @@ python -m reproduction.ca2fl_checks
 ```
 
 A full reconstruction would use `--model resnet18`, a suitable device and a separate output file for each split. It needs approximately five million training example visits per setting plus a cache of 100 parameter deltas. No such full run is included here.
+
+Use the [independent report](report_ca2fl.py) on each completed trace. It checks 500 rounds, all scheduled clients and pull versions, the first update norm and total example visits. It also checks that only rounds 496–500 have test counts and recomputes the statistics from those counts. A positive gap means the observed mean exceeds the published mean. A successful trace check does not validate the reconstruction assumptions.
+
+```bash
+python -m reproduction.report_ca2fl ca2fl_010_final.json ca2fl_001_final.json
+```
