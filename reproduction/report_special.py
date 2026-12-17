@@ -14,6 +14,31 @@ from reproduction.special_pacs import DOMAINS, SEEDS, SHA, metrics, partition
 SIZES = (3929, 2344, 1670, 2048)
 TEST = (786, 469, 333, 410)
 PAPER = (45.29, -11.66)
+TABLE_11 = (37.61, 42.55, 52.53, 48.48)
+
+
+def check_observations(observations):
+    """Check only printed counts. Never infer unseen rounds or seed results."""
+    outputs = []
+    for seed, row in zip(SEEDS, observations, strict=True):
+        counts = row["counts"]
+        if row["seed"] != seed or not 1 <= len(counts) <= 4:
+            raise ValueError("Unexpected seed or observation count")
+        for i, stage in enumerate(counts):
+            if len(stage) != i + 1:
+                raise ValueError("Missing domain")
+            for j, (hits, n) in enumerate(stage):
+                if type(hits) is not int or not 0 <= hits <= n or n != TEST[j]:
+                    raise ValueError("Invalid test counts")
+        output = dict(seed=seed, observed_tasks=len(counts))
+        if len(counts) == 4:
+            acc, bwt = check_metrics(row)
+            first = statistics.mean(100 * counts[i][i][0] / TEST[i] for i in range(3))
+            output.update(acc=acc, bwt=bwt, first_three_at_acquisition=first)
+        elif "acc_bwt" in row:
+            raise ValueError("Incomplete seed with a final score")
+        outputs.append(output)
+    return outputs
 
 
 def check(row, expected=None):
@@ -45,6 +70,11 @@ def check(row, expected=None):
         for clients in task["selected"]:
             updates += len(clients)
             examples += sum(sizes[k] for k in clients) * 5
+    acc, bwt = check_metrics(row)
+    return dict(seed=seed, client_updates=updates, examples=examples, acc=acc, bwt=bwt)
+
+
+def check_metrics(row):
     counts = row["counts"]
     computed = metrics(counts)
     for result in counts:
@@ -63,13 +93,7 @@ def check(row, expected=None):
             abs(float(exact) - a), abs(float(exact) - b)
         ) > 1e-9 or not math.isfinite(b):
             raise ValueError("Saved metric mismatch")
-    return dict(
-        seed=seed,
-        client_updates=updates,
-        examples=examples,
-        acc=float(acc),
-        bwt=float(bwt),
-    )
+    return float(acc), float(bwt)
 
 
 def summarize(rows, parquet=None):
@@ -97,6 +121,24 @@ def summarize(rows, parquet=None):
         result[name] = dict(
             mean=mean, sd=statistics.stdev(scores), target=target, gap=mean - target
         )
+    # Eq. 10 expresses BWT as mean final minus mean initial on domains 1-3.
+    # Keep the fourth domain out of both means.
+    domains = {}
+    for j, name in enumerate(DOMAINS):
+        first = statistics.mean(100 * r["counts"][j][j][0] / TEST[j] for r in rows)
+        final = statistics.mean(100 * r["counts"][-1][j][0] / TEST[j] for r in rows)
+        domains[name] = dict(
+            first=first, final=final, target=TABLE_11[j], gap=final - TABLE_11[j]
+        )
+    result["domains"] = domains
+    initial = statistics.mean(domains[k]["first"] for k in DOMAINS[:-1])
+    paper_initial = statistics.mean(TABLE_11[:-1]) - PAPER[1]
+    result["first_three_at_acquisition"] = dict(
+        mean=initial, implied_paper=paper_initial, gap=initial - paper_initial
+    )
+    early_final = statistics.mean(domains[k]["final"] for k in DOMAINS[:-1])
+    if not math.isclose(early_final - initial, result["bwt"]["mean"], abs_tol=1e-9):
+        raise ValueError("BWT disagrees with the domain means")
     return result
 
 
@@ -106,8 +148,20 @@ if __name__ == "__main__":
         "--data", type=Path, help="Optional original PACS Parquet to verify all splits"
     )
     parser.add_argument(
-        "--records", type=Path, default=Path(__file__).with_name("special_pacs.json")
+        "--records", type=Path, help="Combined full GPU exports, in seed order"
     )
     args = parser.parse_args()
-    records = json.loads(args.records.read_bytes())
-    print(json.dumps(summarize(records, args.data), indent=2))
+    events = json.loads(Path(__file__).with_name("special_log.json").read_bytes())[
+        "observations"
+    ]
+    checked = check_observations(events)
+    if args.records:
+        records = json.loads(args.records.read_bytes())
+        for event, record in zip(events, records, strict=True):
+            if record["counts"][: len(event["counts"])] != event["counts"]:
+                raise ValueError("Export disagrees with live event counts")
+        print(json.dumps(summarize(records, args.data), indent=2))
+    elif args.data:
+        parser.error("--data requires full --records with partition hashes")
+    else:
+        print(json.dumps(checked, indent=2))

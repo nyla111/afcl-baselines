@@ -78,6 +78,23 @@ Assumptions for this reconstruction are fixed before scoring. We use [Li et al.'
 
 Use a randomly initialized torchvision ResNet-18 with a shared seven-class head, 224 × 224 bilinear RGB resize, ImageNet normalization, no augmentation, no momentum or weight decay, and restart the local rate at each task. Average floating batch normalization buffers and take the maximum integer batch counter. Apply the server step and anchor to trainable parameters. Score the unmasked head at task ends. Eq. 10 uses equal final domain weights for accuracy and the average final-minus-initial change over the first three domains for BWT. The [tests](../tests/test_paper_protocols.py) check the update, partitions and score calculation.
 
+### PACS training results
+
+[Live counts](special_log.json) · [Independent calculation](report_special.py) · [Exact training revision](https://github.com/nyla111/afcl-baselines/blob/6e577881ac9319d102c110d09ec381d565f6d787/reproduction/special_pacs.py)
+
+The private Kaggle run used the free T4 pair for seeds 25 and 225 in parallel, followed by seed 2025. Both completed seeds ran all 120 rounds. Only the first evaluation of seed 2025 has been verified from the log. Retrieve the saved files before considering another run. The job may have advanced further.
+
+| Seed | Final ACC | BWT, points | Mean when each of the first three domains was first learned |
+|---|---:|---:|---:|
+| 25 | 24.43% | −12.45 | 35.43% |
+| 225 | 24.02% | −9.63 | 32.47% |
+| 2025 | Pending | Pending | Pending. First Sketch test 325/786. |
+| Paper, three seeds | 45.29% | −11.66 | Approximately 55.89% implied by Tables 1 and 11 |
+
+Both complete seeds fall short **at acquisition**. Eq. 10 gives the mean initial accuracy of the first three tasks by subtracting BWT from their mean final accuracy. The paper implies (37.61 + 42.55 + 52.53) / 3 + 11.66 = 55.89%. A similar BWT can coexist with much weaker initial learning. The data do not isolate which reconstruction choices account for this. No verified original training release was available.
+
+Each entry in the triangular matrices is a correct count and test size, evaluated on all seen domains after a task. The verifier recomputes scores as exact fractions and checks the floating-point values in the log. It excludes incomplete seeds from endpoint calculations. With full exports, it also checks all client draws and optionally rebuilds every split from the pinned data. No common benchmark result is inferred.
+
 ## Rerun
 
 Use the root environment with a torchvision CIFAR-100 cache. No training data or generated notebook belongs in Git. Review the pinned source before executing it. The GPU notebooks require Internet for the public datasets and a CUDA runtime with the relevant libraries, including PyArrow for PACS.
@@ -86,6 +103,7 @@ Use the root environment with a torchvision CIFAR-100 cache. No training data or
 python -m afcl prepare
 git clone --no-checkout https://github.com/conditionWang/FCIL.git .working/rel_glfc
 python -m reproduction.protocol_checks --data .working/cifar100
+python -m reproduction.report_special
 python -m reproduction.build_glfc .working/GLFC_Release.ipynb
 python -m reproduction.build_special .working/SPECIAL_PACS.ipynb
 ```

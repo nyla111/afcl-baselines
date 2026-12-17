@@ -146,6 +146,11 @@ class PaperProtocols(unittest.TestCase):
         result = report.summarize(rows)
         self.assertEqual(result["runs"][0]["client_updates"], 480)
         self.assertEqual(result["bwt"]["mean"], -100.0)
+        self.assertEqual(result["first_three_at_acquisition"]["mean"], 100.0)
+        self.assertAlmostEqual(
+            result["first_three_at_acquisition"]["implied_paper"], 55.89
+        )
+        self.assertEqual(result["domains"]["art_painting"]["final"], 100.0)
         rows[0]["acc_bwt"][0] = 0
         with self.assertRaises(ValueError):
             report.summarize(rows)
@@ -153,3 +158,14 @@ class PaperProtocols(unittest.TestCase):
         rows[1]["tasks"][1]["selected"].pop()
         with self.assertRaises(ValueError):
             report.summarize(rows)
+
+    def test_printed_observations(self):
+        path = Path(report.__file__).with_name("special_log.json")
+        observations = json.loads(path.read_bytes())["observations"]
+        rows = report.check_observations(observations)
+        self.assertAlmostEqual(rows[0]["acc"], 24.4290087376)
+        self.assertAlmostEqual(rows[1]["bwt"], -9.629426298)
+        self.assertNotIn("acc", rows[2])
+        observations[2]["acc_bwt"] = [0, 0]
+        with self.assertRaises(ValueError):
+            report.check_observations(observations)
