@@ -13,6 +13,34 @@ from reproduction.report_ca2fl import HERE, summarize
 
 
 class EvidenceTest(unittest.TestCase):
+    def test_paired_differences_use_replayed_controls(self):
+        observations = json.loads((HERE / "ca2fl_full.json").read_bytes())
+        pairs = json.loads((HERE / "ca2fl_paired.json").read_bytes())
+        for first, pair in zip(observations, pairs, strict=True):
+            self.assertEqual(first["alpha"], pair["alpha"])
+            self.assertEqual(first["last_five_top1_percent"], pair["original_percent"])
+            control = pair["replay_correct_counts"]
+            calibrated = pair["diagnostic_correct_counts"]
+            self.assertEqual(len(control), 5)
+            differences = [
+                (b - a) / 100 for a, b in zip(control, calibrated, strict=True)
+            ]
+            self.assertEqual(differences, pair["paired_differences_pp"])
+            self.assertAlmostEqual(
+                statistics.mean(differences), pair["paired_mean_difference_pp"]
+            )
+            self.assertAlmostEqual(
+                statistics.mean(control) / 100, pair["replay_percent"]
+            )
+            self.assertAlmostEqual(
+                statistics.mean(calibrated) / 100, pair["diagnostic_percent"]
+            )
+            self.assertAlmostEqual(
+                pair["diagnostic_percent"] - first["paper_percent"],
+                pair["diagnostic_minus_paper_pp"],
+            )
+            self.assertFalse(pair["paper_match_certified"])
+
     def test_published_counts(self):
         runs = json.loads((HERE / "ca2fl_full.json").read_bytes())
         self.assertEqual([row["alpha"] for row in runs], [0.1, 0.01])

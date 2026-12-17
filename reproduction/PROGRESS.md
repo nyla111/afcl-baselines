@@ -10,6 +10,8 @@ No full accuracy reproduction has been certified. This page tracks each paper un
 
 **CA²FL completed both 500-round runs.** At α = 0.1 the mean was 34.166% versus 59.50% in the paper. At α = 0.01 the mean was 10.692% versus 37.30%. These seed-0 reconstructions missed the paper by 25.334 and 26.608 percentage points respectively. No verified author implementation was available to isolate the cause.
 
+A separate [batch normalization check](ASYNC_AUDIT.md#batch-normalization-sensitivity) improved the paired replay by 4.804 and 10.248 percentage points with extra access to pooled training inputs. Both scores still fell short. Keep this diagnostic separate from the primary reproduction and the standardized benchmark.
+
 | Method | What we measured | Accuracy status |
 |---|---|---|
 | [FADAS](ASYNC_AUDIT.md#fadas) | Reproduced all three large-delay statistics over 500 rounds. Mean 10.888, median 6, maximum 127. | Paused. Both official runners produced nonzero updates from unchanged clients in a controlled replay. |

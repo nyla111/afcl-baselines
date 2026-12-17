@@ -104,6 +104,25 @@ The private Kaggle version 2 batch completed both runs in 4 h 6 min 23 s on the 
 
 The deviations measure variation over the last five rounds of one trajectory. They do not measure variation across seeds. For α = 0.01 the last five scores declined from 15.29% to 4.85%. The verified schedule and arithmetic rule out a wrong scoring window as an explanation. The unresolved model, normalization, partition and timing choices above still prevent attribution to the paper.
 
+### Batch normalization sensitivity
+
+**Our evaluation choices affect accuracy.** In the first run, each client reset its batch normalization (BN) statistics and updated them on its own data. The server averaged the floating-point buffers of only the ten most recent contributors for evaluation. We tested that convention after observing the accuracy gap. This follow-up is exploratory.
+
+We replayed rounds 476–500 from each original round-475 checkpoint, then compared two copies of each global model in rounds 496–500. The control retained the original evaluation. The [diagnostic](ca2fl_bn.py) recomputed only BN statistics on a separate copy, using 50 batches of 100 unlabeled training images from a seed-0 permutation. The IDs and order were fixed across splits and rounds. All trained parameters were identical within each pair. Test images did not contribute to the statistics.
+
+| α | Replay control | Pooled training BN | Paired change | Remaining gap below paper |
+|---|---:|---:|---:|---:|
+| 0.1 | 34.178% | 38.982% | +4.804 pp | 20.518 pp |
+| 0.01 | 10.830% | 21.078% | +10.248 pp | 16.222 pp |
+
+The change was positive in all ten pairs. Centralized access to 5,000 training inputs changes the federated data policy. **Keep the original 34.166% and 10.692% as the primary observations.** Neither the diagnostic scores nor the controls replace them. There is no evidence that the authors used this calibration procedure. Without an identified author implementation, the remaining discrepancy cannot be attributed to a release defect.
+
+The [trace comparison](report_ca2fl_probe.py) verified identical first 475 rows, all client IDs, pull versions and per-round image counts. The replay did not reproduce the exact numerical trajectory. No update norm matched exactly over the last 25 rounds in either split. The largest absolute norm differences were 0.00659 and 0.09862 respectively. The replay means using the original evaluation differed by +0.012 and +0.138 pp. We did not isolate the source of this numerical variation. The paired changes above use only the replay controls.
+
+[Counts and paired differences](ca2fl_paired.json) · [Private notebook builder](build_ca2fl_probe.py)
+
+To repeat the diagnostic, build a separate notebook with `python -m reproduction.build_ca2fl_probe CA2FL_BN_Check.ipynb` and attach the four original output files as private inputs. The runner expects the recorded round-475 checkpoint sizes. To verify the saved evidence, put both original final JSON files and both diagnostic JSON files in the same directory and run `python -m reproduction.report_ca2fl_probe DIRECTORY`. Recorded file hashes refer to the local JSON copies with a trailing newline.
+
 ## Verify
 
 Use Python 3.12 and the [CPU dependencies](../requirements.txt) from the repository root. The [source check](release_checks.py) verifies Git blob hashes before executing selected FADAS scheduling statements in a controlled environment. The [plot check](plot_checks.py) verifies the paper hashes before reading vector paths. Use fresh ignored directories for these commands.
