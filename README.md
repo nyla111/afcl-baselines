@@ -2,7 +2,9 @@
 
 Baselines for asynchronous federated continual learning (AFCL), including work toward a reproduction of C²-AFCL.
 
-This repository provides a method registry and CPU test suite. Each entry records the task protocol, paper and execution path. The current release tests whether methods run and whether the recorded events, metrics and configuration agree. All scores in this release come from synthetic smoke runs. Paper reproduction and a matched cross-method benchmark remain open.
+**[Paper reproduction progress](reproduction/PROGRESS.md)** · [Release discrepancies](reproduction/RELEASES.md) · [Synthetic checks](reproduction/README.md)
+
+This repository provides a method registry and CPU test suite. Each entry records the task protocol, paper and execution path. The smoke suite checks synthetic events, metrics and configuration. Separate paper experiments use their own data and evaluation rules. The standardized benchmark remains open.
 
 ## Usage
 

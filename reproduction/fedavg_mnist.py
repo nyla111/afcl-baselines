@@ -3,16 +3,17 @@
 The test-accuracy envelope is specific to the paper. Never select a benchmark
 model from this experiment. Train and evaluate all rates on common draws.
 """
+
 import argparse
 import gzip
 import hashlib
 import json
 import math
-from pathlib import Path
 import platform
 import struct
 import time
 import urllib.request
+from pathlib import Path
 
 import torch
 from torch import nn
@@ -45,25 +46,39 @@ def load(root):
                 f.write(raw)
         n = 60000 if name.startswith("train") else 10000
         image = "images" in name
-        header = struct.pack(">IIII", 2051, n, 28, 28) if image else struct.pack(">II", 2049, n)
+        header = (
+            struct.pack(">IIII", 2051, n, 28, 28)
+            if image
+            else struct.pack(">II", 2049, n)
+        )
         data = gzip.decompress(raw)
-        if not data.startswith(header) or len(data) != len(header) + n * (784 if image else 1):
+        if not data.startswith(header) or len(data) != len(header) + n * (
+            784 if image else 1
+        ):
             raise ValueError(f"Invalid IDX header or length for {name}")
-        t = torch.frombuffer(bytearray(data[len(header):]), dtype=torch.uint8)
+        t = torch.frombuffer(bytearray(data[len(header) :]), dtype=torch.uint8)
         tensors.append(t.reshape(n, 784).float().div_(255) if image else t.long())
     return tensors
 
 
 def initialize(seed):
     torch.manual_seed(seed)
-    model = nn.Sequential(nn.Linear(784, 200), nn.ReLU(), nn.Linear(200, 200),
-                          nn.ReLU(), nn.Linear(200, 10))
+    model = nn.Sequential(
+        nn.Linear(784, 200),
+        nn.ReLU(),
+        nn.Linear(200, 200),
+        nn.ReLU(),
+        nn.Linear(200, 10),
+    )
     for layer in model:
         if isinstance(layer, nn.Linear):
             nn.init.xavier_uniform_(layer.weight)
             nn.init.zeros_(layer.bias)
     assert sum(p.numel() for p in model.parameters()) == 199210
-    return [p.detach().t().contiguous() if p.ndim == 2 else p.detach() for p in model.parameters()]
+    return [
+        p.detach().t().contiguous() if p.ndim == 2 else p.detach()
+        for p in model.parameters()
+    ]
 
 
 def schedule(seed, clients, rounds):
@@ -119,10 +134,19 @@ def run(args):
     initial = initialize(args.seed)
     path = args.output
     path.mkdir(parents=True, exist_ok=True)
-    meta = dict(seed=args.seed, clients=args.clients, threads=args.threads,
-                python=platform.python_version(), torch=str(torch.__version__),
-                max_rounds=args.rounds, files=FILES, indices=INDICES,
-                script_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest())
+    meta = {
+        "seed": args.seed,
+        "clients": args.clients,
+        "threads": args.threads,
+        "python": platform.python_version(),
+        "torch": str(torch.__version__),
+        "max_rounds": args.rounds,
+        "files": FILES,
+        "indices": INDICES,
+        "script_sha256": hashlib.sha256(
+            Path(__file__).read_text(encoding="utf8").encode()
+        ).hexdigest(),
+    }
     cfg = path / "settings.json"
     if cfg.exists():
         if json.loads(cfg.read_bytes()) != meta:
@@ -146,7 +170,9 @@ def run(args):
             curve = [count(weights, test, truth)]
             draws = hashlib.sha256()
             reason = "cap" if incumbent is None else "incumbent"
-            for r, (clients, ids) in enumerate(schedule(args.seed, args.clients, limit), 1):
+            for r, (clients, ids) in enumerate(
+                schedule(args.seed, args.clients, limit), 1
+            ):
                 draws.update(clients.numpy().astype("<i8").tobytes())
                 draws.update(ids.numpy().astype("<i8").tobytes())
                 weights = average(weights, x[ids], y[ids], lr)
@@ -160,8 +186,15 @@ def run(args):
                 if n >= 9700:
                     reason = "hit"
                     break
-            row = dict(index=j, lr=lr, limit=limit, correct=curve, reason=reason,
-                       draws=draws.hexdigest(), first_crossing=crossing(curve))
+            row = {
+                "index": j,
+                "lr": lr,
+                "limit": limit,
+                "correct": curve,
+                "reason": reason,
+                "draws": draws.hexdigest(),
+                "first_crossing": crossing(curve),
+            }
             with dst.open("x") as f:
                 json.dump(row, f, allow_nan=False)
         for i, n in enumerate(row["correct"]):
@@ -169,7 +202,15 @@ def run(args):
                 envelope.append(n)
             else:
                 envelope[i] = max(envelope[i], n)
-        print("rate", j, row["reason"], row["first_crossing"], "envelope", crossing(envelope), flush=True)
+        print(
+            "rate",
+            j,
+            row["reason"],
+            row["first_crossing"],
+            "envelope",
+            crossing(envelope),
+            flush=True,
+        )
 
 
 if __name__ == "__main__":
@@ -181,4 +222,3 @@ if __name__ == "__main__":
     p.add_argument("--rounds", type=int, default=120)
     p.add_argument("--clients", type=int, choices=(1, 10, 20, 50, 100), default=10)
     run(p.parse_args())
-
