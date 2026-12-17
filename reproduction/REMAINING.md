@@ -64,7 +64,7 @@ The following checks average displayed values within a single row. Rounding in b
 | pFedDIL | Office-31 top-1 | 46.1733% | 46.17% |
 | pFedDIL | DomainNet top-10 | 51.69% | 51.69% |
 
-GLFC's full method exceeds the without-CGC row by 2.19 percentage points using the task values, versus the printed gain of 6.8. Either the task values or their summary may differ from the intended run. Keep the original values visible. The [author release](https://github.com/conditionWang/FCIL/tree/11e161a9d57ecd14126201b7bd9a424137749ee5) is a future training candidate. SPECIAL and pFedDIL require their own domain sequences and evaluation policies.
+GLFC's full method exceeds the without-CGC row by 2.19 percentage points using the task values, versus the printed gain of 6.8. Either the task values or their summary may differ from the intended run. Keep the original values visible. See the [subsequent release and protocol checks](PROTOCOLS.md) for GLFC, SPECIAL, pFedDIL, Re-Fed and RC-FCL.
 
 ### Re-Fed
 
