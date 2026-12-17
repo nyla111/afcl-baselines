@@ -1,4 +1,5 @@
 import json
+import random
 import unittest
 from pathlib import Path
 
@@ -7,11 +8,30 @@ import torch
 from torch import nn
 
 from reproduction import protocol_checks as checks
+from reproduction import report_special as report
 from reproduction import special_pacs as pacs
 from reproduction.build_special import build
 
 
 class PaperProtocols(unittest.TestCase):
+    def test_glfc_export(self):
+        path = Path(checks.__file__).with_name("glfc_gpu.json")
+        result = json.loads(path.read_bytes())
+        self.assertEqual(result["revision"], checks.REV)
+        for row, seed in zip(result["native"], (2021, 2022, 2023), strict=True):
+            rng = random.Random(seed)
+            self.assertEqual(row["seed"], seed)
+            self.assertEqual(row["clients"], rng.sample(range(30), 10))
+            self.assertTrue(row["loader"])
+            self.assertIn("broadcast", row["error"])
+            self.assertEqual((row["rounds"], row["exit"]), (0, 1))
+            if seed == 2021:
+                probe = result["diagnostic_2021"]
+                self.assertEqual(probe["classes"], rng.sample(range(10), 6))
+                self.assertEqual(probe["samples"], 3000 * probe["epochs"])
+                self.assertEqual(probe["batches"], 24 * probe["epochs"])
+                self.assertTrue(probe["finite"])
+
     def test_denominators(self):
         report = checks.denominator_check()
         self.assertEqual(report["minimum_total"], 8085)
@@ -90,3 +110,46 @@ class PaperProtocols(unittest.TestCase):
         cell = build()["cells"][-1]
         self.assertIn(pacs.SHA, "".join(cell["source"]))
         self.assertEqual(cell["outputs"], [])
+
+    def test_independent_report(self):
+        rows = []
+        for seed in pacs.SEEDS:
+            rng = random.Random(seed)
+            tasks = []
+            counts = []
+            for i, (domain, size, n) in enumerate(
+                zip(pacs.DOMAINS, report.SIZES, report.TEST, strict=True)
+            ):
+                tasks.append(
+                    dict(
+                        domain=domain,
+                        train_sizes=[1] * 7 + [size - n - 7],
+                        test_size=n,
+                        selected=[rng.sample(range(8), 4) for _ in range(30)],
+                    )
+                )
+                counts.append(
+                    [
+                        [m if i == j else 0, m]
+                        for j, m in enumerate(report.TEST[: i + 1])
+                    ]
+                )
+            rows.append(
+                dict(
+                    seed=seed,
+                    sha256=pacs.SHA,
+                    tasks=tasks,
+                    counts=counts,
+                    acc_bwt=[25.0, -100.0],
+                )
+            )
+        result = report.summarize(rows)
+        self.assertEqual(result["runs"][0]["client_updates"], 480)
+        self.assertEqual(result["bwt"]["mean"], -100.0)
+        rows[0]["acc_bwt"][0] = 0
+        with self.assertRaises(ValueError):
+            report.summarize(rows)
+        rows[0]["acc_bwt"][0] = 25
+        rows[1]["tasks"][1]["selected"].pop()
+        with self.assertRaises(ValueError):
+            report.summarize(rows)

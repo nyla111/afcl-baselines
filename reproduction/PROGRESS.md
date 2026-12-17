@@ -8,7 +8,7 @@ No full accuracy reproduction has been certified. This page tracks each paper un
 
 [GLFC and four further protocols](PROTOCOLS.md) · [Offline measurements](protocol_checks.json) · [SPECIAL training code](special_pacs.py)
 
-GLFC is under test on a free GPU with the pinned author release. An independent SPECIAL run on PACS has loaded all 9,991 images. Both are pending. The other checks below isolate implementation choices and do not establish trained accuracy.
+**GLFC paused after three native failures on a Kaggle T4.** All three paper seeds stopped in the official CIFAR-100 loader before the first round completed. One client completed 20 epochs with a training-only compatibility change. No global accuracy was measured. The independent SPECIAL run on PACS has loaded all 9,991 images.
 
 [Full CA²FL results](ASYNC_AUDIT.md#gpu-continuation) · [Test counts](ca2fl_full.json) · [Eight additional baseline checks](REMAINING.md) · [Recomputed values](remaining_checks.json)
 
@@ -25,7 +25,7 @@ A separate [batch normalization check](ASYNC_AUDIT.md#batch-normalization-sensit
 | [FedCBDR](REMAINING.md#fedcbdr) | The official supplement and GitHub entry points import eight missing method modules. | Paused at import. |
 | [TARGET](REMAINING.md#target) | Missing base import. The paired loaders truncate real batches on 79/80 controlled non-IID partitions. | Paused. No claim about historical sample loss. |
 | [FedWeIT](REMAINING.md#fedweit) | The sender rule keeps 69.85% of dense weights under distinct masks. Paper describes 30%. | Paused. Actual trained mask distribution unknown. |
-| [GLFC](PROTOCOLS.md#glfc) | Official SGD schedule differs at 500 of 2,000 epoch positions. A separate [ablation mean](REMAINING.md#glfc-special-and-pfeddil) differs by 4.63 points. | CIFAR-100 target 66.9% mean. GPU check pending. |
+| [GLFC](PROTOCOLS.md#glfc) | Official SGD schedule differs at 500 of 2,000 epoch positions. A separate [ablation mean](REMAINING.md#glfc-special-and-pfeddil) differs by 4.63 points. | CIFAR-100 target 66.9% mean. [All three seeds blocked](glfc_gpu.json) on NumPy 2.1.3. |
 | [SPECIAL](PROTOCOLS.md#special) | Server equation verified. Shared fixed VLCS test sizes cannot explain all nine rows under simple three-seed averaging. | PACS target 45.29% ACC and −11.66 points BWT. Independent reconstruction underway. |
 | [pFedDIL](PROTOCOLS.md#pfeddil) | Across-client pooling reversed a controlled prediction. DomainNet default threshold 0.5 versus 0.8 in Table 3. | Preserve personalized evaluation before scoring. |
 | [Re-Fed](PROTOCOLS.md#re-fed) | Rescoring identical gradients changed membership at 22 of 63 cache sizes. | [25.61 ± 0.88% target](REMAINING.md#re-fed). Survey adapter differs from Eqs. 4–5. |
