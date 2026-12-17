@@ -12,7 +12,7 @@ No full accuracy reproduction has been certified. This page tracks each paper un
 |---|---|---|
 | [FADAS](ASYNC_AUDIT.md#fadas) | Reproduced all three large-delay statistics over 500 rounds. Mean 10.888, median 6, maximum 127. | Paused. Both official runners produced nonzero updates from unchanged clients in a controlled replay. |
 | [LoRM](ASYNC_AUDIT.md#lorm) | Two of three CIFAR-100 command learning rates differ from Appendix D.2. The training transforms also differ. | Paused before training. No measured accuracy gap. |
-| [CA²FL](ASYNC_AUDIT.md#ca2fl) | ResNet-18 round 1 verified for each split. Separately, all 1,000 small-model buffers matched the reference. | No test predictions before round 496. |
+| [CA²FL](ASYNC_AUDIT.md#ca2fl) | Verified both CPU checkpoints. [GPU continuation](ASYNC_AUDIT.md#gpu-continuation) reached round 25 of 500 at α = 0.1. The α = 0.01 split follows. | No test predictions before round 496. |
 | [RC-FCL](REMAINING.md#rc-fcl) | Reconstructed three CIFAR-100 streams, each using all 50,000 rows with no empty client stages. | Allocation checked. Drift assumptions remain open. |
 | [FedCBDR](REMAINING.md#fedcbdr) | The official supplement and GitHub entry points import eight missing method modules. | Paused at import. |
 | [TARGET](REMAINING.md#target) | Missing base import. The paired loaders truncate real batches on 79/80 controlled non-IID partitions. | Paused. No claim about historical sample loss. |

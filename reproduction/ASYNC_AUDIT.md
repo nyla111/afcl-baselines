@@ -91,6 +91,10 @@ Client 49's update norms were 1.325240 and 1.994713 on Colab, versus 1.33269 and
 
 For a private resumption, run `python -m reproduction.verify_ca2fl_round CHECKPOINT_DIRECTORY` and `python reproduction/build_ca2fl_notebook.py CA2FL_Resume.ipynb`. The [builder](build_ca2fl_notebook.py) packages the training code and the two expected checksums, with no embedded weights or credentials. It checks for a GPU and verifies both input files before training. The [runner](ca2fl.py) also supports `--resume`, `--checkpoint` and `--stop-after`. Use a fresh destination for each segment and retain the planned 500 rounds. Each checkpoint contains the model, live pull history, client cache, running sum, protocol and trace. Later minibatches are regenerated from the seed, round and client. The full metric uses rounds 496–500 only. Report both sample and population deviations until the paper's convention is resolved.
 
+### GPU continuation
+
+The private Kaggle version 2 batch runs both splits in order on the free T4 ×2 allocation. The code uses one CUDA device. Checksum validation passed before the CIFAR-100 download. For α = 0.1, the tenth client of round 2 was 86 with 850 examples, matching the precomputed plan. The worker reported a 4,577,845,789-byte checkpoint at round 25, with 10,150 example visits in that round and a server update norm of 0.749345. This is an intermediate log observation. The rolling file is replaced every 25 rounds and the original CPU checkpoints remain separate.
+
 ## Verify
 
 Use Python 3.12 and the [CPU dependencies](../requirements.txt) from the repository root. The [source check](release_checks.py) verifies Git blob hashes before executing selected FADAS scheduling statements in a controlled environment. The [plot check](plot_checks.py) verifies the paper hashes before reading vector paths. Use fresh ignored directories for these commands.
