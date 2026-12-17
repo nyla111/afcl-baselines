@@ -2,7 +2,15 @@
 
 **17 December 2026** · [Source discrepancies and decisions](RELEASES.md) · [Synthetic suite](README.md) · [Full method registry](../baselines/registry.json)
 
-No full numerical match has been certified. This page tracks each paper under its own protocol. Comparisons across rows would mix different tasks, inference rules and metrics. The common [benchmark design](../configs/benchmark/async-fcl.json) remains separate.
+No full accuracy reproduction has been certified. This page tracks each paper under its own protocol. Comparisons across rows would mix different tasks, inference rules and metrics. The common [benchmark design](../configs/benchmark/async-fcl.json) remains separate.
+
+## Latest checks
+
+| Method | What we measured | Accuracy status |
+|---|---|---|
+| [FADAS](ASYNC_AUDIT.md#fadas) | Reproduced all three large-delay statistics over 500 rounds. Mean 10.888, median 6, maximum 127. | Paused. Both official runners produced nonzero updates from unchanged clients in a controlled replay. |
+| [LoRM](ASYNC_AUDIT.md#lorm) | Two of three CIFAR-100 command learning rates differ from Appendix D.2. The training transforms also differ. | Paused before training. No measured accuracy gap. |
+| [CA²FL](ASYNC_AUDIT.md#ca2fl) | Two 500-round CIFAR-100 checks with a small classifier. All 1,000 buffers matched the reference calculation across 10,000 client updates. | Our reconstruction. ResNet-18 tested on the first client of each split only. |
 
 ## New training on real data
 
@@ -64,8 +72,8 @@ A missing observation means there is no comparable endpoint. Follow the [revisio
 | [FedSSI](https://proceedings.mlr.press/v267/li25cq.html) | Tables 2 and 9, CIFAR-100, ten tasks | Final 37.96%, average 45.28% | Boundary check only. Resolve old-data access. |
 | [FOT](https://proceedings.iclr.cc/paper_files/paper/2024/file/cf53f12ab4ea81d942f16162f7f37e6c-Paper-Conference.pdf) | Table 1, CIFAR-100 IID / non-IID | ACC 71.90 / 66.31, FGT 0.87 / 0.60 | Paused. Rank edge case and partition labels. |
 | [Fed3R and FedNCM](https://proceedings.mlr.press/v235/fani-24a.html) | Table 6, frozen features, CIFAR-100 | 63.20% / 51.00% | Paused. Confirm native transforms and head bias. |
-| [LoRM](https://proceedings.iclr.cc/paper_files/paper/2025/file/d79b8c42f61b51722992705022134ef3-Paper-Conference.pdf) | Table 1, CIFAR-100, β 0.5 / 0.1 / 0.05 | Final average accuracy 86.95 / 81.75 / 82.76 | Author commands located. Verify backbone and seeds before training. |
-| [CA²FL](https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf) | Table 2, CIFAR-100, Dirichlet 0.1 / 0.01 | Last five rounds 59.50% / 37.30% | Target recorded. Verify simulator. |
-| [FADAS](https://proceedings.mlr.press/v235/wang24bv.html) | Table 4, mild delays, CIFAR-10, Dirichlet 0.1 / 0.3 | Last five rounds 77.68% / 82.93% | Target recorded. Verify delay mixture. |
+| [LoRM](https://proceedings.iclr.cc/paper_files/paper/2025/file/d79b8c42f61b51722992705022134ef3-Paper-Conference.pdf) | Table 1, CIFAR-100, β 0.5 / 0.1 / 0.05 | Final average accuracy 86.95 / 81.75 / 82.76 | [Resolve release settings and seed list](ASYNC_AUDIT.md#lorm). |
+| [CA²FL](https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf) | Table 2, CIFAR-100, Dirichlet 0.1 / 0.01 | Last five rounds 59.50% / 37.30% | [Check reconstruction assumptions](ASYNC_AUDIT.md#ca2fl) before full ResNet-18 training. |
+| [FADAS](https://proceedings.mlr.press/v235/wang24bv.html) | Tables 2 and 4, CIFAR-10, Dirichlet 0.1 / 0.3 | Mild 77.68% / 82.93%, large 72.00% / 73.27% | [Resolve pull version and delta reference](ASYNC_AUDIT.md#fadas) before scoring. |
 
 Other registry entries remain unscored. When updating this page, record the source revision, dataset and split, model, seeds, metric, endpoint, discrepancy and evidence link. Keep blocked runs visible. Reserve a numerical match for a verified comparable protocol.

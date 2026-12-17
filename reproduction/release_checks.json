@@ -1,0 +1,112 @@
+{
+  "revisions": {
+    "lorm": "6d57b5d361f743f3ff0cd1371409bd7a1158de64",
+    "fadas": "8c4df2367b1b4ef485d0334e19335260a8547417"
+  },
+  "lorm": [
+    {
+      "beta": 0.5,
+      "rank": 1,
+      "paper_lr": 0.0003,
+      "readme_lr": 0.003,
+      "ratio": 10.0
+    },
+    {
+      "beta": 0.1,
+      "rank": 16,
+      "paper_lr": 0.0001,
+      "readme_lr": 0.0003,
+      "ratio": 3.0
+    },
+    {
+      "beta": 0.05,
+      "rank": 16,
+      "paper_lr": 0.0005,
+      "readme_lr": 0.0005,
+      "ratio": 1.0
+    }
+  ],
+  "fadas": [
+    {
+      "case": "large",
+      "users": 50,
+      "concurrency": 25,
+      "buffer": 5,
+      "class_sizes": [
+        29,
+        14,
+        7
+      ],
+      "starts": 2520,
+      "nonzero_null_updates": 1996,
+      "first": {
+        "dispatch": 1,
+        "client": 20,
+        "pull": 0,
+        "timestamp": 1,
+        "expected_delta": 0,
+        "observed_delta": -1
+      },
+      "first_accepted": {
+        "round": 2,
+        "client": 7,
+        "reported_lag": 1,
+        "model_lag": 2
+      },
+      "delay": {
+        "mean": 10.888,
+        "median": 6.0,
+        "max": 127
+      },
+      "accepted": 2500,
+      "accepted_lag_understated": 1979,
+      "pull_version_delay": {
+        "mean": 11.712,
+        "median": 6.5,
+        "max": 128
+      },
+      "trace_sha256": "9c7b3245db468cb14c1a18bfa64dd6e7bf0bcb646aed2f0fb0d9892105aa2d38"
+    },
+    {
+      "case": "mild",
+      "users": 100,
+      "concurrency": 20,
+      "buffer": 10,
+      "class_sizes": [
+        57,
+        27,
+        16
+      ],
+      "starts": 5010,
+      "nonzero_null_updates": 4491,
+      "first": {
+        "dispatch": 1,
+        "client": 20,
+        "pull": 0,
+        "timestamp": 1,
+        "expected_delta": 0,
+        "observed_delta": -1
+      },
+      "first_accepted": {
+        "round": 1,
+        "client": 20,
+        "reported_lag": 0,
+        "model_lag": 1
+      },
+      "delay": {
+        "mean": 3.098,
+        "median": 3.0,
+        "max": 5
+      },
+      "accepted": 5000,
+      "accepted_lag_understated": 4481,
+      "pull_version_delay": {
+        "mean": 4.034,
+        "median": 4.0,
+        "max": 6
+      },
+      "trace_sha256": "443c3594fec679c00dc41d0abf35b2db281e2ff7ce250ea7ff2d755797eac362"
+    }
+  ],
+  "scope": "Pinned command and 500-round queue checks with no client training. No accuracy."
+}

@@ -1,0 +1,54 @@
+{
+  "scope": "Approximate figure readings, no independent training.",
+  "ca2fl_cifar10_resnet18": {
+    "0.1": {
+      "figure_2b": {
+        "last_five_percent": [
+          73.85,
+          72.1,
+          73.07,
+          74.05,
+          74.41
+        ],
+        "interpolated_count": 1,
+        "mean_percent": 73.5
+      },
+      "figure_3": {
+        "last_five_percent": [
+          73.85,
+          72.1,
+          73.07,
+          74.05,
+          74.41
+        ],
+        "interpolated_count": 1,
+        "mean_percent": 73.5
+      }
+    },
+    "0.3": {
+      "figure_2b": {
+        "last_five_percent": [
+          83.43,
+          83.71,
+          83.73,
+          83.75,
+          83.88
+        ],
+        "interpolated_count": 1,
+        "mean_percent": 83.7
+      },
+      "figure_3": {
+        "last_five_percent": [
+          83.43,
+          83.71,
+          83.73,
+          83.75,
+          83.88
+        ],
+        "interpolated_count": 1,
+        "mean_percent": 83.7
+      }
+    }
+  },
+  "lorm_eurosat_figure3_last_point": 80.44
+}
