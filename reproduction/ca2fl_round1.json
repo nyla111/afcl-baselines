@@ -1,0 +1,98 @@
+[
+  {
+    "protocol": {
+      "version": 1,
+      "model": "resnet18",
+      "alpha": 0.1,
+      "seed": 0,
+      "rounds": 500,
+      "assignments_sha256": "5ce887754a88490ccc19eaaef754ee5b988ba7fc61e108439c45f5a78cd7b69a",
+      "events_sha256": "a08be72229a587d4ece6010615cd9bdda04ebc63100e33df1ffd76297f277eb8"
+    },
+    "images": 9514,
+    "clients": [
+      49,
+      88,
+      39,
+      27,
+      24,
+      62,
+      95,
+      57,
+      85,
+      11
+    ],
+    "client_norms": [
+      1.32524,
+      2.32675,
+      1.975229,
+      2.038876,
+      1.67067,
+      1.997004,
+      1.997556,
+      2.390891,
+      2.325888,
+      2.292963
+    ],
+    "update_norm": 0.7376717329025269,
+    "checkpoint_sha256": "1499f69d08f1a41839bc603852a6df301c60c160984dc018fa0cdd69c34208ac",
+    "segments": [
+      {
+        "start_round": 1,
+        "torch": "2.14.1+cpu",
+        "numpy": "2.4.6",
+        "device": "cpu"
+      }
+    ],
+    "round": 1,
+    "test_evaluations": 0
+  },
+  {
+    "protocol": {
+      "version": 1,
+      "model": "resnet18",
+      "alpha": 0.01,
+      "seed": 0,
+      "rounds": 500,
+      "assignments_sha256": "d44d5541d7c3acf4f9ad65bf9f042e1bba36e20e2c901a836a71b439bfffd402",
+      "events_sha256": "a08be72229a587d4ece6010615cd9bdda04ebc63100e33df1ffd76297f277eb8"
+    },
+    "images": 8902,
+    "clients": [
+      49,
+      88,
+      39,
+      27,
+      24,
+      62,
+      95,
+      57,
+      85,
+      11
+    ],
+    "client_norms": [
+      1.994713,
+      2.629698,
+      2.240947,
+      1.032319,
+      0.725286,
+      3.304076,
+      2.530425,
+      1.085257,
+      2.72824,
+      1.960488
+    ],
+    "update_norm": 0.7623593807220459,
+    "checkpoint_sha256": "a2d76ef20276fd591b11f36821f9e24b371dc08be1878776394edeb4c76d4db5",
+    "segments": [
+      {
+        "start_round": 1,
+        "torch": "2.14.1+cpu",
+        "numpy": "2.4.6",
+        "device": "cpu"
+      }
+    ],
+    "round": 1,
+    "test_evaluations": 0
+  }
+]

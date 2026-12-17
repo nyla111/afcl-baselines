@@ -1,18 +1,95 @@
 """Independent checks for the CA²FL reconstruction."""
 
+import contextlib
 import hashlib
+import io
 import json
+import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import torch
 from torch.nn import functional as F
 
-from reproduction.ca2fl import Calibration, last_five, partition, pooled_step, schedule
+from reproduction.build_ca2fl_notebook import build
+from reproduction.ca2fl import (
+    Calibration,
+    last_five,
+    partition,
+    pooled_step,
+    run,
+    schedule,
+)
 
 
 class CalibrationTests(unittest.TestCase):
+    def test_checkpoint_and_last_five(self):
+        def dataset(*_, train, **kwargs):
+            return SimpleNamespace(targets=list(range(100)) * (500 if train else 1))
+
+        def tiny_net(device):
+            return torch.nn.Sequential(
+                torch.nn.BatchNorm2d(3), torch.nn.Flatten(), torch.nn.Linear(12, 100)
+            ).to(device)
+
+        with (
+            tempfile.TemporaryDirectory() as work,
+            patch("torchvision.datasets.CIFAR100", dataset),
+            patch(
+                "reproduction.ca2fl.features",
+                lambda ds: torch.randn(len(ds.targets), 3, 2, 2),
+            ),
+            patch("reproduction.ca2fl.vision_model", tiny_net),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            d = Path(work)
+            args = SimpleNamespace(
+                output=d / "whole.json",
+                alpha=0.1,
+                rounds=7,
+                seed=0,
+                model="resnet18",
+                device="cpu",
+                download=False,
+                data=d,
+                stop_after=None,
+                checkpoint=None,
+                resume=None,
+            )
+            run(args)
+            whole = json.loads(args.output.read_bytes())
+            args.output = d / "split.json"
+            args.stop_after = 3
+            args.checkpoint = d / "snapshot.pt"
+            run(args)
+            self.assertFalse(args.output.exists())
+            args.resume, args.checkpoint, args.stop_after = args.checkpoint, None, None
+            args.alpha = 0.01
+            with self.assertRaises(ValueError):
+                run(args)
+            args.alpha = 0.1
+            run(args)
+            split = json.loads(args.output.read_bytes())
+            self.assertEqual(whole["trace"], split["trace"])
+            self.assertEqual(
+                [r["round"] for r in split["trace"] if "correct" in r],
+                list(range(3, 8)),
+            )
+            self.assertEqual(
+                [s["start_round"] for s in split["summary"]["segments"]], [1, 4]
+            )
+
+    def test_notebook_has_no_saved_outputs(self):
+        cells = build()["cells"]
+        self.assertEqual(len(cells), 4)
+        for c in cells[1:]:
+            self.assertEqual(c["outputs"], [])
+            self.assertIsNone(c["execution_count"])
+            compile("".join(c["source"]), "<test>", "exec")
+
     def test_accuracy_window(self):
         rows = [{"correct": k} for k in (0, 58, 59, 60, 61, 62)]
         result = last_five(rows, 100)

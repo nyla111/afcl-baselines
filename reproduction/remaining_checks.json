@@ -1,0 +1,176 @@
+{
+  "table_arithmetic": {
+    "glfc_cifar100": {
+      "mean": 66.92,
+      "printed": 66.9,
+      "outside_rounding": false
+    },
+    "glfc_without_cgc": {
+      "mean": 64.73,
+      "printed": 60.1,
+      "outside_rounding": true
+    },
+    "glfc_imagenet_subset": {
+      "mean": 56.99,
+      "printed": 57.0,
+      "outside_rounding": false
+    },
+    "glfc_tiny_first_ten": {
+      "mean": 54.93,
+      "printed": 54.9,
+      "outside_rounding": false
+    },
+    "special_vlcs": {
+      "mean": 0.549225,
+      "printed": 0.5492,
+      "outside_rounding": false
+    },
+    "pfeddil_digit": {
+      "mean": 89.275,
+      "printed": 89.28,
+      "outside_rounding": false
+    },
+    "pfeddil_office": {
+      "mean": 46.1733333,
+      "printed": 46.17,
+      "outside_rounding": false
+    },
+    "pfeddil_domainnet": {
+      "mean": 51.69,
+      "printed": 51.69,
+      "outside_rounding": false
+    }
+  },
+  "fedcbdr": {
+    "mandatory_imports": 9,
+    "missing_in_both": [
+      "methods/A.py",
+      "methods/ewc.py",
+      "methods/finetune.py",
+      "methods/icarl.py",
+      "methods/lander.py",
+      "methods/lwf.py",
+      "methods/re_fed.py",
+      "methods/target.py"
+    ]
+  },
+  "fedweit": {
+    "dense": 2986500,
+    "retained_distinct_masks": 2085975,
+    "fraction": 0.6984681064791562,
+    "dense_weight_gb_per_task": 1.1946,
+    "retained_weight_gb_per_task": 0.83439
+  },
+  "target": [
+    {
+      "tasks": 5,
+      "beta": 0,
+      "max_real_per_client": 2048,
+      "affected_partitions": 0,
+      "mean_rows_omitted": 0.0,
+      "max_rows_omitted": 0
+    },
+    {
+      "tasks": 5,
+      "beta": 1,
+      "max_real_per_client": 2048,
+      "affected_partitions": 20,
+      "mean_rows_omitted": 174.45,
+      "max_rows_omitted": 534
+    },
+    {
+      "tasks": 5,
+      "beta": 0.5,
+      "max_real_per_client": 2048,
+      "affected_partitions": 19,
+      "mean_rows_omitted": 253.95,
+      "max_rows_omitted": 657
+    },
+    {
+      "tasks": 10,
+      "beta": 0,
+      "max_real_per_client": 1024,
+      "affected_partitions": 0,
+      "mean_rows_omitted": 0.0,
+      "max_rows_omitted": 0
+    },
+    {
+      "tasks": 10,
+      "beta": 1,
+      "max_real_per_client": 1024,
+      "affected_partitions": 20,
+      "mean_rows_omitted": 245.45,
+      "max_rows_omitted": 549
+    },
+    {
+      "tasks": 10,
+      "beta": 0.5,
+      "max_real_per_client": 1024,
+      "affected_partitions": 20,
+      "mean_rows_omitted": 305.1,
+      "max_rows_omitted": 628
+    }
+  ],
+  "rc_fcl": [
+    {
+      "alpha": null,
+      "clients_with_event": 90,
+      "min_client_stage": 83,
+      "max_client_stage": 375,
+      "empty_client_stages": 0,
+      "end_stage_transformed_rows": [
+        0,
+        838,
+        1245,
+        500,
+        1250,
+        700,
+        850,
+        900,
+        1250,
+        1250
+      ],
+      "total_transformed_rows": 8783
+    },
+    {
+      "alpha": 0.5,
+      "clients_with_event": 90,
+      "min_client_stage": 25,
+      "max_client_stage": 801,
+      "empty_client_stages": 0,
+      "end_stage_transformed_rows": [
+        0,
+        734,
+        1338,
+        458,
+        1092,
+        715,
+        878,
+        895,
+        1131,
+        1136
+      ],
+      "total_transformed_rows": 8377
+    },
+    {
+      "alpha": 0.1,
+      "clients_with_event": 90,
+      "min_client_stage": 11,
+      "max_client_stage": 1095,
+      "empty_client_stages": 0,
+      "end_stage_transformed_rows": [
+        0,
+        751,
+        1336,
+        744,
+        1078,
+        721,
+        788,
+        928,
+        1153,
+        1417
+      ],
+      "total_transformed_rows": 8916
+    }
+  ]
+}

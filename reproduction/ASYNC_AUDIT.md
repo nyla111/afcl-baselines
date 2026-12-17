@@ -76,6 +76,21 @@ We also trained ResNet-18 for two local epochs on the first scheduled client (49
 
 **Separate CIFAR-10 discrepancy.** ResNet-18 Figures 2(b) and 3 yield the same approximate means over the last five plotted positions. At α = 0.1 we read 73.50% versus 68.37% in Tables 1 and 5 (+5.13 percentage points). At α = 0.3 we read 83.70% versus 83.79% (−0.09 points). One of the five vertices per curve required linear interpolation. Both figures may use the same underlying data. Smoothing or different seeds could affect the comparison. These readings are neither new training results nor evidence of a software defect.
 
+### Round one checkpoints
+
+On 17 December 2026 free Colab rejected both T4 and TPU requests at the account usage limit. The CPU fallback completed the first server update for each 500-round ResNet-18 run. We used seed 0 and PyTorch 2.14.1+cpu, torchvision 0.29.1+cpu and NumPy 2.4.6. The training partitions and schedule hashes agree with the earlier CPU checks. The runtime loaded the test split but made no test predictions.
+
+| α | Accepted clients | Training example visits | Seconds through client 10 | Server update L2 norm |
+|---|---:|---:|---:|---:|
+| 0.1 | 10 | 9,514 | 790.5 | 0.737672 |
+| 0.01 | 10 | 8,902 | 767.7 | 0.762359 |
+
+Both 628,332,412-byte files were downloaded and verified against SHA-256 digests computed on Colab. The [offline verifier](verify_ca2fl_round.py) recomputed the cache sum and server state exactly from the starting model and saved deltas. [Aggregate results](ca2fl_round1.json) include provenance and norms. The private checkpoint files stay outside Git.
+
+Client 49's update norms were 1.325240 and 1.994713 on Colab, versus 1.33269 and 2.01058 on the earlier local CPU stack. The partition, example counts and schedule agree. Exact numerical equivalence between the two environments is unresolved. The runs continue from the Colab states. No old update was substituted.
+
+For a private resumption, run `python -m reproduction.verify_ca2fl_round CHECKPOINT_DIRECTORY` and `python reproduction/build_ca2fl_notebook.py CA2FL_Resume.ipynb`. The [builder](build_ca2fl_notebook.py) packages the training code and the two expected checksums, with no embedded weights or credentials. It checks for a GPU and verifies both input files before training. The [runner](ca2fl.py) also supports `--resume`, `--checkpoint` and `--stop-after`. Use a fresh destination for each segment and retain the planned 500 rounds. Each checkpoint contains the model, live pull history, client cache, running sum, protocol and trace. Later minibatches are regenerated from the seed, round and client. The full metric uses rounds 496–500 only. Report both sample and population deviations until the paper's convention is resolved.
+
 ## Verify
 
 Use Python 3.12 and the [CPU dependencies](../requirements.txt) from the repository root. The [source check](release_checks.py) verifies Git blob hashes before executing selected FADAS scheduling statements in a controlled environment. The [plot check](plot_checks.py) verifies the paper hashes before reading vector paths. Use fresh ignored directories for these commands.

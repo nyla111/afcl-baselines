@@ -173,6 +173,14 @@ def run(args):
 
     if args.output.exists():
         raise FileExistsError(args.output)
+    if args.stop_after is not None and not 1 <= args.stop_after < args.rounds:
+        raise ValueError("Stop must be inside the planned run")
+    if args.stop_after and not args.checkpoint:
+        raise ValueError("A partial run requires a checkpoint path")
+    if args.checkpoint and args.checkpoint.exists():
+        raise FileExistsError(args.checkpoint)
+    if args.checkpoint == args.output:
+        raise ValueError("Separate output and checkpoint paths required")
     torch.set_num_threads(1)
     torch.manual_seed(args.seed)
     start = time.monotonic()
@@ -197,6 +205,16 @@ def run(args):
         xt, yt = features(test), torch.tensor(test.targets)
     del train
     plan = list(schedule(args.seed, args.rounds))
+    protocol = {
+        "version": 1,
+        "model": args.model,
+        "alpha": args.alpha,
+        "seed": args.seed,
+        "rounds": args.rounds,
+        "assignments_sha256": ids_hash,
+        "events_sha256": hashlib.sha256(json.dumps(plan).encode()).hexdigest(),
+    }
+    print(protocol, flush=True)
     # Deterministic lazy evaluation of independent jobs using their immutable pull snapshots.
     last = {v: r for r, events in enumerate(plan) for _, v in events}
     history = {}
@@ -204,7 +222,33 @@ def run(args):
     rows = []
     max_error = 0.0
     revisits = 0
+    segments = []
+    if args.resume:
+        saved = torch.load(args.resume, map_location="cpu", weights_only=True)
+        if saved["protocol"] != protocol:
+            raise ValueError("Checkpoint and requested protocol differ")
+        rows = saved["trace"]
+        if not 0 < len(rows) < (args.stop_after or args.rounds):
+            raise ValueError("Invalid resume boundary")
+        if any(row["events"] != plan[i] for i, row in enumerate(rows)):
+            raise ValueError("Unexpected event trace")
+        state, history = saved["state"], saved["history"]
+        cache.total, cache.cache = saved["total"], saved["cache"]
+        revisits, max_error = saved["revisits"], saved["max_error"]
+        segments = saved["segments"]
+        del saved
+    first = len(rows)
+    segments.append(
+        {
+            "start_round": first + 1,
+            "torch": str(torch.__version__),
+            "numpy": str(np.__version__),
+            "device": args.device,
+        }
+    )
     for r, events in enumerate(plan):
+        if r < first:
+            continue
         if r in last:
             history[r] = state
         updates = []
@@ -220,6 +264,15 @@ def run(args):
                 )
                 stats.append(bn)
             updates.append((client, delta))
+            if not small and r == first:
+                print(
+                    "client",
+                    client,
+                    len(groups[client]),
+                    round(float(delta.norm()), 6),
+                    round(time.monotonic() - start, 1),
+                    flush=True,
+                )
         revisits += sum(c in cache.cache for c, _ in updates)
         if small:
             # Direct Eq. 4.1 using a full matrix, independently of the running sum.
@@ -258,6 +311,40 @@ def run(args):
                 assert torch.isfinite(pred).all()
                 item["correct"] = int((pred.argmax(1) == yt).sum())
         rows.append(item)
+        if (
+            args.checkpoint
+            and r + 1 < args.rounds
+            and (r + 1 == args.stop_after or (r + 1) % 25 == 0)
+        ):
+            args.checkpoint.parent.mkdir(exist_ok=True, parents=True)
+            temp = args.checkpoint.with_suffix(".pending")
+            with temp.open("xb") as out:
+                torch.save(
+                    {
+                        "protocol": protocol,
+                        "trace": rows,
+                        "state": state,
+                        "history": history,
+                        "total": cache.total,
+                        "cache": cache.cache,
+                        "revisits": revisits,
+                        "max_error": max_error,
+                        "segments": segments,
+                    },
+                    out,
+                )
+            temp.replace(args.checkpoint)
+            print(
+                "Saved round",
+                r + 1,
+                args.checkpoint,
+                args.checkpoint.stat().st_size,
+                item["images"],
+                item["norm"],
+                flush=True,
+            )
+            if r + 1 == args.stop_after:
+                return
         if (r + 1) % 100 == 0:
             print(
                 args.alpha,
@@ -290,6 +377,7 @@ def run(args):
     }
     if not small:
         results.update(last_five(rows, len(yt)))
+        results["segments"] = segments
     print(results)
     args.output.parent.mkdir(exist_ok=True, parents=True)
     with args.output.open("x") as out:
@@ -305,6 +393,9 @@ if __name__ == "__main__":
     p.add_argument("--rounds", type=int, default=500)
     p.add_argument("--model", choices=["pooled", "resnet18"], default="pooled")
     p.add_argument("--device", default="cpu")
+    p.add_argument("--resume", type=Path)
+    p.add_argument("--checkpoint", type=Path)
+    p.add_argument("--stop-after", type=int)
     p.add_argument("--output", type=Path, required=True)
     opt = p.parse_args()
     if opt.rounds < 5 or opt.seed < 0 or not __debug__:
