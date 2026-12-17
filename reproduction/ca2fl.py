@@ -168,7 +168,7 @@ def last_five(rows, n):
     }
 
 
-def run(args):
+def run(args, *, evaluation_probe=None):
     from torchvision.datasets import CIFAR100
 
     if args.output.exists():
@@ -310,6 +310,9 @@ def run(args):
                 )
                 assert torch.isfinite(pred).all()
                 item["correct"] = int((pred.argmax(1) == yt).sum())
+                if evaluation_probe is not None:
+                    item["diagnostic"] = evaluation_probe(model, x, xt, yt)
+                    print(r + 1, item["correct"], item["diagnostic"], flush=True)
         rows.append(item)
         if (
             args.checkpoint

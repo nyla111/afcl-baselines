@@ -20,5 +20,5 @@ These entries describe specific revisions. A release defect alone cannot explain
 ## LoRM, CA²FL and FADAS
 
 - **LoRM.** [Command comparison](ASYNC_AUDIT.md#lorm). Pause the official path. Two learning rates and the preprocessing need reconciliation with the paper.
-- **CA²FL.** [Protocol and figure checks](ASYNC_AUDIT.md#ca2fl). No verified author implementation located. The CIFAR-10 figure discrepancy is separate from the CIFAR-100 training target.
+- **CA²FL.** [Both seed-0 runs completed](ASYNC_AUDIT.md#gpu-continuation) with deficits of 25.334 and 26.608 percentage points on CIFAR-100. No verified author implementation located. The [CIFAR-10 figure discrepancy](ASYNC_AUDIT.md#ca2fl) is a separate finding.
 - **FADAS.** [Official replay](ASYNC_AUDIT.md#fadas). The delay statistics match. Pause both runners at the failed zero-change test. Keep the mild and large settings separate and use the base method for the listed accuracy targets.

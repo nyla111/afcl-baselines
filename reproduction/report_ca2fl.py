@@ -70,7 +70,7 @@ def summarize(run, reference, initial):
         "correct_counts_496_to_500": counts,
         **metrics,
         "paper_percent": PAPER[alpha],
-        "gap_pp": mean(scores) - PAPER[alpha],
+        "gap_pp": round(mean(scores) - PAPER[alpha], 6),
         "segments": meta["segments"],
         "paper_match_certified": False,
     }

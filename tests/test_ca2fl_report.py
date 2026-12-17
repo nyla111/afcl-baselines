@@ -1,10 +1,54 @@
 """Reject partial, stale or incorrectly summarized CA²FL outputs."""
 
 import json
+import statistics
 import unittest
 
+import torch
+from torch import nn
+
 from reproduction.ca2fl import schedule
+from reproduction.ca2fl_bn import probe
 from reproduction.report_ca2fl import HERE, summarize
+
+
+class EvidenceTest(unittest.TestCase):
+    def test_published_counts(self):
+        runs = json.loads((HERE / "ca2fl_full.json").read_bytes())
+        self.assertEqual([row["alpha"] for row in runs], [0.1, 0.01])
+        for row in runs:
+            values = [
+                100.0 * v / row["test_images"] for v in row["correct_counts_496_to_500"]
+            ]
+            self.assertEqual(len(values), 5)
+            self.assertEqual(row["rounds"], 500)
+            self.assertEqual(row["updates"], 5000)
+            self.assertAlmostEqual(
+                statistics.mean(values), row["last_five_top1_percent"]
+            )
+            self.assertAlmostEqual(
+                statistics.pstdev(values), row["last_five_population_sd_pp"]
+            )
+            self.assertAlmostEqual(
+                statistics.stdev(values), row["last_five_sample_sd_pp"]
+            )
+            self.assertAlmostEqual(
+                statistics.mean(values) - row["paper_percent"], row["gap_pp"]
+            )
+            self.assertFalse(row["paper_match_certified"])
+
+    def test_probe_leaves_original_model_intact(self):
+        net = nn.Sequential(nn.BatchNorm2d(1), nn.Flatten(), nn.Linear(4, 2)).eval()
+        before = {k: v.clone() for k, v in net.state_dict().items()}
+        rng = torch.random.get_rng_state()
+        x = torch.arange(20000, dtype=torch.float32).view(5000, 1, 2, 2)
+        result = probe(net, x, x[:100], torch.ones(100, dtype=torch.long))
+        self.assertTrue(0 <= result["pooled_train_bn_correct"] <= 100)
+        self.assertTrue(
+            all(torch.equal(v, before[k]) for k, v in net.state_dict().items())
+        )
+        self.assertTrue(torch.equal(rng, torch.random.get_rng_state()))
+        self.assertTrue(all(not m.training for m in net.modules()))
 
 
 class ReportTest(unittest.TestCase):

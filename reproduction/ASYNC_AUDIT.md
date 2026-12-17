@@ -2,7 +2,7 @@
 
 17 December 2026 · [Progress overview](PROGRESS.md) · [Release checks](release_checks.json) · [CA²FL training checks](ca2fl_checks.json) · [Figure readings](plot_checks.json)
 
-**FADAS matched all three published large-delay statistics.** No method here has a comparable trained accuracy yet. The tests below use each paper's settings where available. None changes the common benchmark.
+**CA²FL completed two 500-round ResNet-18 runs with substantial accuracy gaps. FADAS matched all three published large-delay statistics.** The tests below use each paper's settings where available. None changes the common benchmark.
 
 ## FADAS
 
@@ -93,7 +93,16 @@ For a private resumption, run `python -m reproduction.verify_ca2fl_round CHECKPO
 
 ### GPU continuation
 
-The private Kaggle version 2 batch runs both splits in order on the free T4 ×2 allocation. The code uses one CUDA device. Checksum validation passed before the CIFAR-100 download. For α = 0.1, the tenth client of round 2 was 86 with 850 examples, matching the precomputed plan. The worker reported a 4,577,845,789-byte checkpoint at round 25, with 10,150 example visits in that round and a server update norm of 0.749345. This is an intermediate log observation. The rolling file is replaced every 25 rounds and the original CPU checkpoints remain separate.
+The private Kaggle version 2 batch completed both runs in 4 h 6 min 23 s on the free T4 ×2 allocation. The [original runner](https://github.com/nyla111/afcl-baselines/blob/5453da24684915f2ad019c6ffdbb57f94f4fa313/reproduction/ca2fl.py) used one CUDA device and PyTorch 2.11.0+cu130 with NumPy 2.1.3. Both checkpoint hashes matched before training. For α = 0.1, the final client at round 2 was 86 with 850 examples. The first observed GPU checkpoint was round 25 with 10,150 example visits and an update norm of 0.749345. The rolling snapshots saved with both completed jobs contain round 475. The original CPU checkpoints remain separate.
+
+**Results for seed 0.** Each split trained for 500 rounds including round 1 on CPU, with 5,000 accepted updates from 100 clients. All 1,000 recorded buffers matched the planned participant IDs, pull versions and example counts. The [independent report](report_ca2fl.py) verified the evaluation window and recomputed the following results from 10,000 test images per round. The [saved aggregates](ca2fl_full.json) include hashes of the local JSON trace copies, each stored with a trailing newline.
+
+| α | Correct predictions in order, rounds 496–500 | Mean | Population SD | Sample SD | Paper mean ± SD | Observed minus paper |
+|---|---|---:|---:|---:|---:|---:|
+| 0.1 | 3,543 / 3,415 / 3,466 / 3,298 / 3,361 | 34.166% | 0.844 pp | 0.943 pp | 59.50 ± 0.24% | −25.334 pp |
+| 0.01 | 1,529 / 1,287 / 1,096 / 949 / 485 | 10.692% | 3.508 pp | 3.922 pp | 37.30 ± 0.26% | −26.608 pp |
+
+The deviations measure variation over the last five rounds of one trajectory. They do not measure variation across seeds. For α = 0.01 the last five scores declined from 15.29% to 4.85%. The verified schedule and arithmetic rule out a wrong scoring window as an explanation. The unresolved model, normalization, partition and timing choices above still prevent attribution to the paper.
 
 ## Verify
 
@@ -118,7 +127,7 @@ python reproduction/ca2fl.py --alpha 0.01 --output results/ca2fl_0.01.json
 python -m reproduction.ca2fl_checks
 ```
 
-A full reconstruction would use `--model resnet18`, a suitable device and a separate output file for each split. It needs approximately five million training example visits per setting plus a cache of 100 parameter deltas. No such full run is included here.
+To repeat full training from scratch use `--model resnet18`, a suitable device and a separate output file for each split. It needs approximately five million training example visits per setting plus a cache of 100 parameter deltas.
 
 Use the [independent report](report_ca2fl.py) on each completed trace. It checks 500 rounds, all scheduled clients and pull versions, the first update norm and total example visits. It also checks that only rounds 496–500 have test counts and recomputes the statistics from those counts. A positive gap means the observed mean exceeds the published mean. A successful trace check does not validate the reconstruction assumptions.
 

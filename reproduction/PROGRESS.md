@@ -6,13 +6,15 @@ No full accuracy reproduction has been certified. This page tracks each paper un
 
 ## Latest checks
 
-[ResNet-18 checkpoint evidence](ASYNC_AUDIT.md#round-one-checkpoints) · [Eight additional baseline checks](REMAINING.md) · [Recomputed values](remaining_checks.json)
+[Full CA²FL results](ASYNC_AUDIT.md#gpu-continuation) · [Test counts](ca2fl_full.json) · [Eight additional baseline checks](REMAINING.md) · [Recomputed values](remaining_checks.json)
+
+**CA²FL completed both 500-round runs.** At α = 0.1 the mean was 34.166% versus 59.50% in the paper. At α = 0.01 the mean was 10.692% versus 37.30%. These seed-0 reconstructions missed the paper by 25.334 and 26.608 percentage points respectively. No verified author implementation was available to isolate the cause.
 
 | Method | What we measured | Accuracy status |
 |---|---|---|
 | [FADAS](ASYNC_AUDIT.md#fadas) | Reproduced all three large-delay statistics over 500 rounds. Mean 10.888, median 6, maximum 127. | Paused. Both official runners produced nonzero updates from unchanged clients in a controlled replay. |
 | [LoRM](ASYNC_AUDIT.md#lorm) | Two of three CIFAR-100 command learning rates differ from Appendix D.2. The training transforms also differ. | Paused before training. No measured accuracy gap. |
-| [CA²FL](ASYNC_AUDIT.md#ca2fl) | Verified both CPU checkpoints. [GPU continuation](ASYNC_AUDIT.md#gpu-continuation) reached round 25 of 500 at α = 0.1. The α = 0.01 split follows. | No test predictions before round 496. |
+| [CA²FL](ASYNC_AUDIT.md#ca2fl) | Verified 10,000 client updates by schedule and recomputed the means from rounds 496–500. | Both runs complete. Accuracy gap unresolved. |
 | [RC-FCL](REMAINING.md#rc-fcl) | Reconstructed three CIFAR-100 streams, each using all 50,000 rows with no empty client stages. | Allocation checked. Drift assumptions remain open. |
 | [FedCBDR](REMAINING.md#fedcbdr) | The official supplement and GitHub entry points import eight missing method modules. | Paused at import. |
 | [TARGET](REMAINING.md#target) | Missing base import. The paired loaders truncate real batches on 79/80 controlled non-IID partitions. | Paused. No claim about historical sample loss. |
@@ -81,7 +83,7 @@ A missing observation means there is no comparable endpoint. Follow the [revisio
 | [FOT](https://proceedings.iclr.cc/paper_files/paper/2024/file/cf53f12ab4ea81d942f16162f7f37e6c-Paper-Conference.pdf) | Table 1, CIFAR-100 IID / non-IID | ACC 71.90 / 66.31, FGT 0.87 / 0.60 | Paused. Rank edge case and partition labels. |
 | [Fed3R and FedNCM](https://proceedings.mlr.press/v235/fani-24a.html) | Table 6, frozen features, CIFAR-100 | 63.20% / 51.00% | Paused. Confirm native transforms and head bias. |
 | [LoRM](https://proceedings.iclr.cc/paper_files/paper/2025/file/d79b8c42f61b51722992705022134ef3-Paper-Conference.pdf) | Table 1, CIFAR-100, β 0.5 / 0.1 / 0.05 | Final average accuracy 86.95 / 81.75 / 82.76 | [Resolve release settings and seed list](ASYNC_AUDIT.md#lorm). |
-| [CA²FL](https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf) | Table 2, CIFAR-100, Dirichlet 0.1 / 0.01 | Last five rounds 59.50% / 37.30% | [Verify the final five rounds](ASYNC_AUDIT.md#round-one-checkpoints) after training. |
+| [CA²FL](https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf) | Table 2, CIFAR-100, Dirichlet 0.1 / 0.01 | Last five rounds 59.50% / 37.30% | [Measured 34.166% / 10.692%](ASYNC_AUDIT.md#gpu-continuation). No numerical match. |
 | [FADAS](https://proceedings.mlr.press/v235/wang24bv.html) | Tables 2 and 4, CIFAR-10, Dirichlet 0.1 / 0.3 | Mild 77.68% / 82.93%, large 72.00% / 73.27% | [Resolve pull version and delta reference](ASYNC_AUDIT.md#fadas) before scoring. |
 
 Other registry entries remain unscored. When updating this page, record the source revision, dataset and split, model, seeds, metric, endpoint, discrepancy and evidence link. Keep blocked runs visible. Reserve a numerical match for a verified comparable protocol.
