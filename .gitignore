@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.working/
+.ruff_cache/
+results/
+data/
+*.pt
+*.pth
+*.zip
+.env

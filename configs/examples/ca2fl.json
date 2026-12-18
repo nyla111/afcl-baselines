@@ -1,0 +1,4 @@
+{
+  "method": "ca2fl",
+  "parameters": {"rounds": 5, "alpha": 0.1, "data": ".working/cifar100", "download": false}
+}

@@ -1,0 +1,243 @@
+[
+  {
+    "id": "c2afcl",
+    "protocol": "asynchronous-task-arrival",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 14,
+    "metric": "AC",
+    "unit": "percent",
+    "metrics_sha256": "31cfba77e72f51a40606effc33d9499ab6bb680cd445dc2adabf3ed978a845b3",
+    "paper_reproduced": false,
+    "trace": {
+      "dispatched": 16,
+      "accepted": 16,
+      "rejected": 0,
+      "pairs": 12,
+      "covered_pairs": 9,
+      "accepted_pairs": 9,
+      "replay_examples_scheduled": 65,
+      "full_steps": 16,
+      "final_partial_buffers": {},
+      "final_version": 16
+    }
+  },
+  {
+    "id": "c2afcl-stress",
+    "protocol": "asynchronous-task-arrival",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 14,
+    "metric": "AC",
+    "unit": "percent",
+    "metrics_sha256": "30bb3cb1300d6811f9556368f8d24f738457acf2322ff694dc1b80d19cfd3a08",
+    "paper_reproduced": false,
+    "trace": {
+      "dispatched": 16,
+      "accepted": 14,
+      "rejected": 2,
+      "pairs": 12,
+      "covered_pairs": 9,
+      "accepted_pairs": 9,
+      "replay_examples_scheduled": 65,
+      "full_steps": 3,
+      "final_partial_buffers": {
+        "0": 2,
+        "1": 2,
+        "2": 1
+      },
+      "final_version": 6
+    }
+  },
+  {
+    "id": "fedavg",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "6436fa402307772a916301cfd57393207c3f78ab2b0adc1de662462bf197446a",
+    "paper_reproduced": false
+  },
+  {
+    "id": "fedavg-replay",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "1344e07f5de70bfc75a055c2a2a44d40e0576cf43730d0a13db72e2db3622de8",
+    "paper_reproduced": false
+  },
+  {
+    "id": "fedavg-static",
+    "protocol": "static",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 4,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "9458e610d33fb976e46b6feb237c3fb2ae47ea7cbddcdcc9d886636adf334b3d",
+    "paper_reproduced": false
+  },
+  {
+    "id": "fedcbdr",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "4534c515b40e351bc2eb15411123d60f91b635b0dad8775fca5884613b29d137",
+    "paper_reproduced": false
+  },
+  {
+    "id": "fedssi",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "6436fa402307772a916301cfd57393207c3f78ab2b0adc1de662462bf197446a",
+    "paper_reproduced": false
+  },
+  {
+    "id": "fedweit",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "10f22e9a081243c2c1df80b2edd62c50762019396acd27a8834a1b95b7d82421",
+    "paper_reproduced": false
+  },
+  {
+    "id": "fot",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "4a7540d511352925fd941a06a706f15e8142a95a7a85e3d7a6291a6b25072bbf",
+    "paper_reproduced": false
+  },
+  {
+    "id": "glfc",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "ee79c943a7d8593e08c3bd467a5546600705b9a29162426393c2b326023628e2",
+    "paper_reproduced": false
+  },
+  {
+    "id": "pfeddil",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "8e2a0f72d69de44196a774e8b234488feeeff7c1b7231fb458a7bdf38bfc9b6f",
+    "paper_reproduced": false
+  },
+  {
+    "id": "rc-fcl",
+    "protocol": "asynchronous-concept-drift",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 12,
+    "metric": "AC",
+    "unit": "percent",
+    "metrics_sha256": "0f2e710148c8dbf68bb0662ce39dd5e79d429baba471764fdd10ef384750a5ab",
+    "paper_reproduced": false
+  },
+  {
+    "id": "re-fed",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "2b84fc2e5a2d321083d8ba20bbc7ee7d5ebf90cd8fd5a235c33728287713bc72",
+    "paper_reproduced": false
+  },
+  {
+    "id": "special",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "f03c9bc85549c91e6d3160f07095359bdeef4469775d91bbba0b3ffc2a5ddc71",
+    "paper_reproduced": false
+  },
+  {
+    "id": "target",
+    "protocol": "survey",
+    "seed": 0,
+    "stage": "smoke",
+    "rows": 6,
+    "metric": "test_accuracy",
+    "unit": "fraction",
+    "metrics_sha256": "05a5c80e4924e9ba9088dca66fe40388546915cd7dc9fe81e0060678e5f0eae4",
+    "paper_reproduced": false
+  },
+  {
+    "id": "c2afcl",
+    "protocol": "asynchronous-task-arrival",
+    "seed": 1,
+    "stage": "smoke",
+    "rows": 14,
+    "metric": "AC",
+    "unit": "percent",
+    "metrics_sha256": "bb113f9cec23ed887e74c48eccc86c51992835de98f002c0bb435b387c509778",
+    "paper_reproduced": false,
+    "trace": {
+      "dispatched": 15,
+      "accepted": 15,
+      "rejected": 0,
+      "pairs": 12,
+      "covered_pairs": 9,
+      "accepted_pairs": 9,
+      "replay_examples_scheduled": 56,
+      "full_steps": 15,
+      "final_partial_buffers": {},
+      "final_version": 15
+    }
+  },
+  {
+    "id": "c2afcl-stress",
+    "protocol": "asynchronous-task-arrival",
+    "seed": 1,
+    "stage": "smoke",
+    "rows": 14,
+    "metric": "AC",
+    "unit": "percent",
+    "metrics_sha256": "763899da7260cee765bf7fa72a2a2eb9d2c515165a2a8947626ea3fbf7c6a98f",
+    "paper_reproduced": false,
+    "trace": {
+      "dispatched": 15,
+      "accepted": 13,
+      "rejected": 2,
+      "pairs": 12,
+      "covered_pairs": 9,
+      "accepted_pairs": 9,
+      "replay_examples_scheduled": 56,
+      "full_steps": 4,
+      "final_partial_buffers": {
+        "0": 1
+      },
+      "final_version": 5
+    }
+  }
+]
