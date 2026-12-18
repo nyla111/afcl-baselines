@@ -1,6 +1,6 @@
 # Checks on eight further baselines
 
-17 December 2026 · [Dashboard](PROGRESS.md) · [Recorded checks](remaining_checks.json) · [Verification script](remaining_checks.py)
+17 December 2026 · [Dashboard](PROGRESS.md) · [Recorded checks](diagnostics/remaining_checks.json) · [Verification script](diagnostics/remaining_checks.py)
 
 The numbers below distinguish arithmetic using printed rows, tests of released code and data allocation. None is a fresh trained accuracy. No benchmark settings were selected from them.
 
@@ -22,7 +22,7 @@ The 90 client events per run count repeat participation. These are allocation co
 
 ### FedCBDR
 
-[Table 2](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d611d06e3207330555fbc10810e70163-Abstract-Conference.html) reports CIFAR-100 results of 46.40%, 49.76% and 52.06% for five tasks and β = 0.1, 0.5 and 1.0 respectively, across three seeds. The [NeurIPS supplement](https://proceedings.neurips.cc/paper_files/paper/2025/file/d611d06e3207330555fbc10810e70163-Supplemental-Conference.zip) has exactly the same entry point as [revision 33b2754](https://github.com/qizhuang-qz/FedCBDR/blob/33b27549950a6c2a3962a4ea2f0ad92ee8743ec0/main.py#L5-L13). Eight of nine unconditionally imported method modules are absent from both distributions. The [machine-readable report](remaining_checks.json) lists them. Pause at import. This says nothing about the private training revision.
+[Table 2](https://proceedings.neurips.cc/paper_files/paper/2025/hash/d611d06e3207330555fbc10810e70163-Abstract-Conference.html) reports CIFAR-100 results of 46.40%, 49.76% and 52.06% for five tasks and β = 0.1, 0.5 and 1.0 respectively, across three seeds. The [NeurIPS supplement](https://proceedings.neurips.cc/paper_files/paper/2025/file/d611d06e3207330555fbc10810e70163-Supplemental-Conference.zip) has exactly the same entry point as [revision 33b2754](https://github.com/qizhuang-qz/FedCBDR/blob/33b27549950a6c2a3962a4ea2f0ad92ee8743ec0/main.py#L5-L13). Eight of nine unconditionally imported method modules are absent from both distributions. The [machine-readable report](diagnostics/remaining_checks.json) lists them. Pause at import. This says nothing about the private training revision.
 
 ### TARGET
 
@@ -80,7 +80,7 @@ git clone --no-checkout https://github.com/qizhuang-qz/FedCBDR.git .working/rel_
 git clone --no-checkout https://github.com/wyjeong/FedWeIT.git .working/rel_fedweit
 git clone --no-checkout https://github.com/zj-jayzhang/Federated-Class-Continual-Learning.git .working/rel_target
 curl -fL https://proceedings.neurips.cc/paper_files/paper/2025/file/d611d06e3207330555fbc10810e70163-Supplemental-Conference.zip -o .working/fedcbdr.zip
-python -m reproduction.remaining_checks --data .working/cifar100
+python -m reproduction.diagnostics.remaining_checks --data .working/cifar100
 ```
 
 Use an existing torchvision CIFAR-100 cache for the last command. No training, test prediction or experiment tracking is performed by this script.

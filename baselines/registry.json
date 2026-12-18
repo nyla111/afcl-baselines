@@ -9,6 +9,7 @@
   },
   {
     "id": "fedavg-static",
+    "adapter": "fedavg_static.adapter",
     "label": "FedAvg static",
     "role": "Fixed-data control, no task stream",
     "protocol": "static",
@@ -159,6 +160,7 @@
   },
   {
     "id": "ca2fl",
+    "adapter": "ca2fl.adapter",
     "label": "CA²FL",
     "role": "Cached update calibration",
     "protocol": "asynchronous-fl",

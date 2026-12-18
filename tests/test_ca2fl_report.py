@@ -7,9 +7,9 @@ import unittest
 import torch
 from torch import nn
 
-from reproduction.ca2fl import schedule
-from reproduction.ca2fl_bn import probe
-from reproduction.report_ca2fl import HERE, summarize
+from reproduction.ca2fl.ca2fl import schedule
+from reproduction.ca2fl.ca2fl_bn import probe
+from reproduction.ca2fl.report_ca2fl import HERE, summarize
 
 
 class EvidenceTest(unittest.TestCase):

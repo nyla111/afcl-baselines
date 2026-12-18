@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 from statistics import mean, pstdev, stdev
 
-from reproduction.ca2fl import schedule
+from reproduction.ca2fl.ca2fl import schedule
 
 HERE = Path(__file__).parent
 PAPER = {0.1: 59.50, 0.01: 37.30}

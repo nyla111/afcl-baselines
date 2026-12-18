@@ -7,10 +7,10 @@ import numpy as np
 import torch
 from torch import nn
 
-from reproduction import protocol_checks as checks
-from reproduction import report_special as report
-from reproduction import special_pacs as pacs
-from reproduction.build_special import build
+from reproduction.diagnostics import protocol_checks as checks
+from reproduction.special import report_special as report
+from reproduction.special import special_pacs as pacs
+from reproduction.special.build_special import build
 
 
 class PaperProtocols(unittest.TestCase):

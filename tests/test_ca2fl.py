@@ -14,8 +14,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from reproduction.build_ca2fl_notebook import build
-from reproduction.ca2fl import (
+from reproduction.ca2fl.build_ca2fl_notebook import build
+from reproduction.ca2fl.ca2fl import (
     Calibration,
     last_five,
     partition,
@@ -39,10 +39,10 @@ class CalibrationTests(unittest.TestCase):
             tempfile.TemporaryDirectory() as work,
             patch("torchvision.datasets.CIFAR100", dataset),
             patch(
-                "reproduction.ca2fl.features",
+                "reproduction.ca2fl.ca2fl.features",
                 lambda ds: torch.randn(len(ds.targets), 3, 2, 2),
             ),
-            patch("reproduction.ca2fl.vision_model", tiny_net),
+            patch("reproduction.ca2fl.ca2fl.vision_model", tiny_net),
             contextlib.redirect_stdout(io.StringIO()),
         ):
             d = Path(work)
@@ -158,7 +158,10 @@ class CalibrationTests(unittest.TestCase):
             self.assertEqual(len({c for c, _ in events}), 10)
             self.assertTrue(all(0 <= v <= r and 0 <= c < 100 for c, v in events))
         records = (
-            Path(__file__).resolve().parents[1] / "reproduction" / "ca2fl_checks.json"
+            Path(__file__).resolve().parents[1]
+            / "reproduction"
+            / "ca2fl"
+            / "ca2fl_checks.json"
         )
         stored = json.loads(records.read_bytes())
         self.assertEqual([s["pooled"]["alpha"] for s in stored], [0.1, 0.01])

@@ -6,13 +6,13 @@ No full accuracy reproduction has been certified. This page tracks each paper un
 
 ## Latest checks
 
-[GLFC and four further protocols](PROTOCOLS.md) · [Offline measurements](protocol_checks.json) · [SPECIAL training code](special_pacs.py)
+[GLFC and four further protocols](PROTOCOLS.md) · [Offline measurements](diagnostics/protocol_checks.json) · [SPECIAL training code](special/special_pacs.py)
 
 **GLFC paused after three native failures on a Kaggle T4.** All three paper seeds stopped in the official CIFAR-100 loader before the first round completed. One client completed 20 epochs with a training-only compatibility change. No global accuracy was measured.
 
-**[SPECIAL on PACS](PROTOCOLS.md#pacs-training-results) completed all three seeds.** Mean accuracy was 25.31% versus 45.29% in the paper, a shortfall of 19.98 percentage points. Backward transfer averaged −10.45 points versus −11.66. Our reconstruction already trailed by about 21.11 points when the first three domains were initially learned. All [saved counts and client schedules](special_pacs.json) and 12 split hashes were verified. The cause remains unresolved.
+**[SPECIAL on PACS](PROTOCOLS.md#pacs-training-results) completed all three seeds.** Mean accuracy was 25.31% versus 45.29% in the paper, a shortfall of 19.98 percentage points. Backward transfer averaged −10.45 points versus −11.66. Our reconstruction already trailed by about 21.11 points when the first three domains were initially learned. All [saved counts and client schedules](special/special_pacs.json) and 12 split hashes were verified. The cause remains unresolved.
 
-[Full CA²FL results](ASYNC_AUDIT.md#gpu-continuation) · [Test counts](ca2fl_full.json) · [Eight additional baseline checks](REMAINING.md) · [Recomputed values](remaining_checks.json)
+[Full CA²FL results](ASYNC_AUDIT.md#gpu-continuation) · [Test counts](ca2fl/ca2fl_full.json) · [Eight additional baseline checks](REMAINING.md) · [Recomputed values](diagnostics/remaining_checks.json)
 
 **CA²FL completed both 500-round runs.** At α = 0.1 the mean was 34.166% versus 59.50% in the paper. At α = 0.01 the mean was 10.692% versus 37.30%. These seed-0 reconstructions missed the paper by 25.334 and 26.608 percentage points respectively. No verified author implementation was available to isolate the cause.
 
@@ -27,8 +27,8 @@ A separate [batch normalization check](ASYNC_AUDIT.md#batch-normalization-sensit
 | [FedCBDR](REMAINING.md#fedcbdr) | The official supplement and GitHub entry points import eight missing method modules. | Paused at import. |
 | [TARGET](REMAINING.md#target) | Missing base import. The paired loaders truncate real batches on 79/80 controlled non-IID partitions. | Paused. No claim about historical sample loss. |
 | [FedWeIT](REMAINING.md#fedweit) | The sender rule keeps 69.85% of dense weights under distinct masks. Paper describes 30%. | Paused. Actual trained mask distribution unknown. |
-| [GLFC](PROTOCOLS.md#glfc) | Official SGD schedule differs at 500 of 2,000 epoch positions. A separate [ablation mean](REMAINING.md#glfc-special-and-pfeddil) differs by 4.63 points. | CIFAR-100 target 66.9% mean. [All three seeds blocked](glfc_gpu.json) on NumPy 2.1.3. |
-| [SPECIAL](PROTOCOLS.md#special) | [PACS logs](special_log.json) match all three exports, 360 rounds and 1,440 client updates. Separate VLCS split question remains open. | Completed. PACS accuracy 25.31 ± 1.89% versus 45.29 ± 0.92%. No numerical match. |
+| [GLFC](PROTOCOLS.md#glfc) | Official SGD schedule differs at 500 of 2,000 epoch positions. A separate [ablation mean](REMAINING.md#glfc-special-and-pfeddil) differs by 4.63 points. | CIFAR-100 target 66.9% mean. [All three seeds blocked](diagnostics/glfc_gpu.json) on NumPy 2.1.3. |
+| [SPECIAL](PROTOCOLS.md#special) | [PACS logs](special/special_log.json) match all three exports, 360 rounds and 1,440 client updates. Separate VLCS split question remains open. | Completed. PACS accuracy 25.31 ± 1.89% versus 45.29 ± 0.92%. No numerical match. |
 | [pFedDIL](PROTOCOLS.md#pfeddil) | Across-client pooling reversed a controlled prediction. DomainNet default threshold 0.5 versus 0.8 in Table 3. | Preserve personalized evaluation before scoring. |
 | [Re-Fed](PROTOCOLS.md#re-fed) | Rescoring identical gradients changed membership at 22 of 63 cache sizes. | [25.61 ± 0.88% target](REMAINING.md#re-fed). Survey adapter differs from Eqs. 4–5. |
 
@@ -55,16 +55,16 @@ The paper selects the best rate per round, takes the running maximum and interpo
 
 ### Verify or rerun
 
-[Per-round counts and draw hashes](mnist_iid.json) · [Exact training and replay revision](https://github.com/nyla111/afcl-baselines/tree/77186db2a0f55e6702740963e4e0bf6b486893ca/reproduction) · [Training](fedavg_mnist.py) · [Serial replay](replay_mnist.py) · [Independent metric calculation](report_mnist.py)
+[Per-round counts and draw hashes](mnist/mnist_iid.json) · [Exact training and replay revision](https://github.com/nyla111/afcl-baselines/tree/77186db2a0f55e6702740963e4e0bf6b486893ca/reproduction) · [Training](mnist/fedavg_mnist.py) · [Serial replay](mnist/replay_mnist.py) · [Independent metric calculation](mnist/report_mnist.py)
 
-From the repository root with the [pinned environment](../requirements.txt), run `python reproduction/report_mnist.py` to check the published counts and recompute the metrics offline. To train from scratch, use a fresh directory. The first command downloads four checksum-verified MNIST files into the ignored cache.
+From the repository root with the [pinned environment](../requirements.txt), run `python reproduction/mnist/report_mnist.py` to check the published counts and recompute the metrics offline. To train from scratch, use a fresh directory. The first command downloads four checksum-verified MNIST files into the ignored cache.
 
 ```bash
 for seed in 0 1 2; do
-  python reproduction/fedavg_mnist.py --seed "$seed" --output "results/mnist_iid_$seed"
+  python reproduction/mnist/fedavg_mnist.py --seed "$seed" --output "results/mnist_iid_$seed"
 done
-python reproduction/replay_mnist.py results/mnist_iid_0 --index 2
-python reproduction/report_mnist.py --build results --output results/check.json
+python reproduction/mnist/replay_mnist.py results/mnist_iid_0 --index 2
+python reproduction/mnist/report_mnist.py --build results --output results/check.json
 ```
 
 ## External histories

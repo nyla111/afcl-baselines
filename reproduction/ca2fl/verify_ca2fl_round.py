@@ -7,7 +7,7 @@ from pathlib import Path
 
 import torch
 
-from reproduction.ca2fl import schedule
+from reproduction.ca2fl.ca2fl import schedule
 
 PINS = {
     "010": "1499f69d08f1a41839bc603852a6df301c60c160984dc018fa0cdd69c34208ac",

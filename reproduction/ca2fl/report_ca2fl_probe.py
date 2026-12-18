@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from statistics import mean, pstdev
 
-from reproduction.report_ca2fl import HERE, read
+from reproduction.ca2fl.report_ca2fl import HERE, read
 
 
 def compare(original, replay):

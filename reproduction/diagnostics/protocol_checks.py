@@ -17,7 +17,7 @@ from torch.utils.data import TensorDataset
 from torchvision.datasets import CIFAR100
 
 from baselines import nccl
-from reproduction.build_glfc import REV, sources
+from reproduction.diagnostics.build_glfc import REV, sources
 
 
 def rate_trace(repo):

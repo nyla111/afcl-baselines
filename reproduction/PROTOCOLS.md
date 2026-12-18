@@ -1,6 +1,6 @@
 # GLFC and four further paper checks
 
-18 December 2026 · [Progress](PROGRESS.md) · [Measurements](protocol_checks.json) · [Check code](protocol_checks.py)
+18 December 2026 · [Progress](PROGRESS.md) · [Measurements](diagnostics/protocol_checks.json) · [Check code](diagnostics/protocol_checks.py)
 
 Only GLFC uses the original release here. The Re-Fed, RC-FCL, SPECIAL server and pFedDIL checks exercise the [pinned NCCL benchmark](https://github.com/YichenLi-Hust/NCCL/tree/6788abc122f801d9eb4939e0de0717e95ab43040). The separate PACS training script reconstructs SPECIAL from the paper. No result on this page selects standardized benchmark settings.
 
@@ -32,13 +32,13 @@ The offline trace executes the pinned [client train method](https://github.com/c
 
 ### GPU launch
 
-The [notebook builder](build_glfc.py) reads the pinned Python files from Git and preserves their bytes in a temporary directory. The first launcher assumed a missing Kaggle temporary parent existed and stopped before GLFC. That was our setup error. The corrected launcher uses the runtime temporary directory, verifies the CIFAR-100 training split via torchvision and invokes the original entry point once per paper seed with an eight-minute per-process limit. Only if all three fail at the NumPy length check does a separate process dispatch training data directly to the release's train-item accessor and use the length of its training array. It stops after one client, before prototype sharing or aggregation.
+The [notebook builder](diagnostics/build_glfc.py) reads the pinned Python files from Git and preserves their bytes in a temporary directory. The first launcher assumed a missing Kaggle temporary parent existed and stopped before GLFC. That was our setup error. The corrected launcher uses the runtime temporary directory, verifies the CIFAR-100 training split via torchvision and invokes the original entry point once per paper seed with an eight-minute per-process limit. Only if all three fail at the NumPy length check does a separate process dispatch training data directly to the release's train-item accessor and use the length of its training array. It stops after one client, before prototype sharing or aggregation.
 
 **Outcome.** On the free Kaggle Tesla T4, each seed reached the first client draw and failed in [iCIFAR100.__len__](https://github.com/conditionWang/FCIL/blob/11e161a9d57ecd14126201b7bd9a424137749ee5/src/iCIFAR100.py#L86-L103). NumPy 2.1.3 cannot compare the (3000, 32, 32, 3) array to an empty list by broadcasting. All three subprocesses exited with code 1 and zero completed rounds. This is a release compatibility issue in the modern environment. Whether the historical stack failed is unknown.
 
 The separate seed-2021 client used six classes and completed 480 CUDA batches, or 60,000 example presentations in 20 epochs, with all recorded losses finite. The compatibility change preserves training item selection for this client. It leaves the published optimizer, class-order and reconstruction discrepancies unresolved. **Stop here without an accuracy claim.** No global evaluation, forgetting score or estimate of the accuracy gap follows from this run.
 
-The [GPU record](glfc_gpu.json) separates native results from the diagnostic and includes versions and client draws. The compact export has SHA-256 `fca31dd2a4f6138eaefa0578f5281d6c1886ee8831ffd8a548d5397be9f7f344`. The public copy differs only in whitespace.
+The [GPU record](diagnostics/glfc_gpu.json) separates native results from the diagnostic and includes versions and client draws. The compact export has SHA-256 `fca31dd2a4f6138eaefa0578f5281d6c1886ee8831ffd8a548d5397be9f7f344`. The public copy differs only in whitespace.
 
 ## Re-Fed
 
@@ -72,7 +72,7 @@ For a shared fixed test set of n images per domain across nine methods and three
 
 ### PACS training protocol
 
-The [independent runner](special_pacs.py) targets Table 1 ACC **45.29 ± 0.92%** and BWT **−11.66 ± 1.13 points**. Table 11 gives final domain scores 37.61, 42.55, 52.53 and 48.48 percent. The main text and Appendix F.2 agree on 30 rounds per domain. Table 6 lists 20. We use 30. The method uses eight clients, four selected uniformly per round, α = 0.3, five epochs, batch 32, λ = 0.05 and seeds 25, 225, 2025. The global step is 1/i. Local SGD starts at 0.001 and decays by 0.96 every five epochs.
+The [independent runner](special/special_pacs.py) targets Table 1 ACC **45.29 ± 0.92%** and BWT **−11.66 ± 1.13 points**. Table 11 gives final domain scores 37.61, 42.55, 52.53 and 48.48 percent. The main text and Appendix F.2 agree on 30 rounds per domain. Table 6 lists 20. We use 30. The method uses eight clients, four selected uniformly per round, α = 0.3, five epochs, batch 32, λ = 0.05 and seeds 25, 225, 2025. The global step is 1/i. Local SGD starts at 0.001 and decays by 0.96 every five epochs.
 
 Assumptions for this reconstruction are fixed before scoring. We use [Li et al.'s PACS](https://arxiv.org/abs/1710.03077) from [Flower's pinned dataset](https://huggingface.co/datasets/flwrlabs/pacs/tree/394113073258ead631f617d2e13bb377c0715c4b) in Table 11 order. Hold out a seeded 20% within each domain and class, rounded to the nearest image. Assign each remaining image once by per-class Dirichlet proportions and multinomial counts. Retain the same test indices across later evaluations within a seed. Test sizes are 786 Sketch, 469 Cartoon, 333 Photo and 410 Art Painting.
 
@@ -80,7 +80,7 @@ Use a randomly initialized torchvision ResNet-18 with a shared seven-class head,
 
 ### PACS training results
 
-[Training log counts](special_log.json) · [Combined seed records](special_pacs.json) · [Independent calculation](report_special.py) · [Exact training revision](https://github.com/nyla111/afcl-baselines/blob/6e577881ac9319d102c110d09ec381d565f6d787/reproduction/special_pacs.py)
+[Training log counts](special/special_log.json) · [Combined seed records](special/special_pacs.json) · [Independent calculation](special/report_special.py) · [Exact training revision](https://github.com/nyla111/afcl-baselines/blob/6e577881ac9319d102c110d09ec381d565f6d787/reproduction/special_pacs.py)
 
 **The three-seed run missed Table 1 accuracy by 19.98 percentage points.** Mean backward transfer was 1.21 points less negative than reported. This is an independent paper reconstruction. The separate standardized benchmark is unchanged.
 
@@ -103,7 +103,7 @@ All three seeds fall short **at acquisition**. Eq. 10 gives the mean initial acc
 | Photo | 33.93% | 30.73% | 52.53% | −21.80 |
 | Art Painting | 28.21% | 28.21% | 48.48% | −20.27 |
 
-Each entry in the triangular matrices is a correct count and test size, evaluated on all seen domains after a task. The verifier recomputes scores as exact fractions and checks the floating-point values in the log. Run `python -m reproduction.report_special` offline to compare the logs with the saved records and replay the draws. With PyArrow installed, add `--data .working/pacs.parquet` to rebuild every split using the original [PACS Parquet file](https://huggingface.co/datasets/flwrlabs/pacs/blob/394113073258ead631f617d2e13bb377c0715c4b/data/train-00000-of-00001.parquet).
+Each entry in the triangular matrices is a correct count and test size, evaluated on all seen domains after a task. The verifier recomputes scores as exact fractions and checks the floating-point values in the log. Run `python -m reproduction.special.report_special` offline to compare the logs with the saved records and replay the draws. With PyArrow installed, add `--data .working/pacs.parquet` to rebuild every split using the original [PACS Parquet file](https://huggingface.co/datasets/flwrlabs/pacs/blob/394113073258ead631f617d2e13bb377c0715c4b/data/train-00000-of-00001.parquet).
 
 ## Rerun
 
@@ -112,8 +112,8 @@ Use the root environment with a torchvision CIFAR-100 cache. No training data or
 ```bash
 python -m afcl prepare
 git clone --no-checkout https://github.com/conditionWang/FCIL.git .working/rel_glfc
-python -m reproduction.protocol_checks --data .working/cifar100
-python -m reproduction.report_special
-python -m reproduction.build_glfc .working/GLFC_Release.ipynb
-python -m reproduction.build_special .working/SPECIAL_PACS.ipynb
+python -m reproduction.diagnostics.protocol_checks --data .working/cifar100
+python -m reproduction.special.report_special
+python -m reproduction.diagnostics.build_glfc .working/GLFC_Release.ipynb
+python -m reproduction.special.build_special .working/SPECIAL_PACS.ipynb
 ```

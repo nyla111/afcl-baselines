@@ -1,0 +1,4 @@
+{
+  "method": "fedavg-static",
+  "parameters": {"rounds": 1, "clients": 10, "threads": 1}
+}

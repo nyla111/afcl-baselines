@@ -9,7 +9,7 @@ import statistics
 from fractions import Fraction
 from pathlib import Path
 
-from reproduction.special_pacs import DOMAINS, SEEDS, SHA, metrics, partition
+from reproduction.special.special_pacs import DOMAINS, SEEDS, SHA, metrics, partition
 
 SIZES = (3929, 2344, 1670, 2048)
 TEST = (786, 469, 333, 410)

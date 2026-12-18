@@ -2,13 +2,13 @@
 
 Baselines for asynchronous federated continual learning (AFCL), including work toward a reproduction of C²-AFCL.
 
-**[Paper reproduction progress](reproduction/PROGRESS.md)** · [Release discrepancies](reproduction/RELEASES.md) · [Synthetic checks](reproduction/README.md)
+**[Contributor guide](CONTRIBUTING.md)** · [Paper reproduction progress](reproduction/PROGRESS.md) · [Release discrepancies](reproduction/RELEASES.md) · [Synthetic checks](reproduction/README.md)
 
-This repository provides a method registry and CPU test suite. Each entry records the task protocol, paper and execution path. The smoke suite checks synthetic events, metrics and configuration. Separate paper experiments use their own data and evaluation rules. The standardized benchmark remains open.
+Start on `review/benchmark-foundation`. Each method keeps its own training loop, data and evaluation rules. The shared command selects an implementation and records each run in a fresh directory. The standardized benchmark remains open.
 
 ## Usage
 
-Use Linux with Python 3.12. The first setup downloads dependencies and the [pinned NCCL benchmark](https://github.com/YichenLi-Hust/NCCL/tree/6788abc122f801d9eb4939e0de0717e95ab43040). No GPU, API token or tracking account is required.
+Use Python 3.12 on Linux or WSL. Run these commands from the repository root. The first smoke check downloads the [pinned NCCL benchmark](https://github.com/YichenLi-Hust/NCCL/tree/6788abc122f801d9eb4939e0de0717e95ab43040). No GPU, API token or tracking account is required.
 
 ```bash
 python3.12 -m venv .venv
@@ -26,15 +26,45 @@ Use a fresh output folder for each run. To run the complete test matrix with a s
 
 ## Inventory
 
+`python -m afcl list` shows the available modes. **smoke** runs NCCL on synthetic CPU data without a config. **config** runs a registered method adapter with an explicit JSON file. **catalog** records a reference pending integration. Both modes are available for `fedavg-static`. A method may also have separate paper scripts outside the CLI.
+
+### Run a method with its own config
+
+The short MNIST example downloads verified inputs on first use and caps each of 11 learning rates at one round. It exercises the original FedAvg training code. No NCCL download is needed for config runs.
+
+```bash
+python -m afcl run fedavg-static --config configs/examples/fedavg-static.json --seed 0
+python -m afcl check results/config/fedavg-static/0
+```
+
+The [CA²FL example](configs/examples/ca2fl.json) runs five rounds using pooled features and a torchvision CIFAR-100 cache under `.working/cifar100`. Set `download` to true in a local copy if needed. It has no test accuracy endpoint.
+
+```bash
+python -m afcl run ca2fl --config configs/examples/ca2fl.json --seed 0
+```
+
+Use `--output results/my-new-run` for a fresh destination. Config runs store the input snapshot, seed, status, stdout, method artifacts and summary. The check verifies the recorded adapter, completion and config and summary hashes. Paper verification uses the linked experiment reports.
+
+### Synthetic CPU checks
+
 | Protocol | Available smoke commands | What differs |
 |---|---|---|
 | Asynchronous task arrival | `c2afcl`, `c2afcl-stress` | Per-task buffering and replay. Stress mode uses K=3 and rejects uploads with positive staleness. |
 | Asynchronous concept drift | `rc-fcl` | Separate drift and forgetting semantics. |
 | Synchronized stream | `fedavg`, `fedavg-replay`, `fot`, `fedssi`, `re-fed`, `fedcbdr`, `fedweit`, `glfc`, `target`, `pfeddil`, `special` | Survey runner. The first command explicitly sets memory to zero. The second keeps NCCL’s exemplar replay. |
 | Fixed data | `fedavg-static` | Fixed-data sanity check. |
-| Catalog only | FedBuff, FedAsync, FedSpace, Fed-CPrompt, CA²FL, FADAS, LoRM, Fed3R, FedNCM | Links and comparison roles only. These entries have no executable adapter here. |
+| Catalog only in the CLI | FedBuff, FedAsync, FedSpace, Fed-CPrompt, FADAS, LoRM, Fed3R, FedNCM | [FedBuff and FedAsync history checks](reproduction/public_histories.py) read existing runs. Training integration is pending. |
 
-See [the registry](baselines/registry.json) for paper links. The 15 executable configurations cover 13 distinct NCCL IDs. Plain FedAvg and the stress diagnostic are explicit variants. Different protocols and label spaces remain separate. Do not rank the synthetic results.
+See [the registry](baselines/registry.json) for paper links. The 15 smoke configurations cover 13 distinct NCCL IDs. Plain FedAvg and the stress diagnostic are explicit variants. Different protocols and label spaces remain separate. Do not rank the synthetic results.
+
+### Find previous work
+
+| Location | Contents |
+|---|---|
+| [Progress](reproduction/PROGRESS.md) | Paper targets, observations, open questions and links to reports |
+| [MNIST](reproduction/mnist/) · [CA²FL](reproduction/ca2fl/) · [SPECIAL](reproduction/special/) | Training scripts, saved evidence, verifiers and relevant notebook builders |
+| [Diagnostics](reproduction/diagnostics/) | Release checks, controlled experiments, GLFC GPU record and notebook builder |
+| [Before reorganization](https://github.com/nyla111/afcl-baselines/tree/901cf259a9602f8b434a2a4234427799bc29a272/reproduction) | Original paths for historical citations and commands |
 
 ## How to interpret a run
 

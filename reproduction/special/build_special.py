@@ -4,11 +4,11 @@ import json
 import sys
 from pathlib import Path
 
-from reproduction.build_ca2fl_notebook import HERE, cell
+from reproduction.ca2fl.build_ca2fl_notebook import cell
 
 
 def build():
-    source = (HERE / "special_pacs.py").read_text(encoding="utf8")
+    source = (Path(__file__).parent / "special_pacs.py").read_text(encoding="utf8")
     compile(source, "special_pacs.py", "exec")
     code = f"""
 import subprocess

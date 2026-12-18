@@ -3,7 +3,7 @@
 import argparse
 import json
 
-from reproduction.build_ca2fl_notebook import HERE, cell
+from reproduction.ca2fl.build_ca2fl_notebook import HERE, cell
 
 
 def build():

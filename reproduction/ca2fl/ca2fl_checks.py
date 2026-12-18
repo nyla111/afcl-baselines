@@ -9,7 +9,13 @@ from pathlib import Path
 import torch
 from torchvision.datasets import CIFAR100
 
-from reproduction.ca2fl import features, partition, schedule, vision_model, vision_step
+from reproduction.ca2fl.ca2fl import (
+    features,
+    partition,
+    schedule,
+    vision_model,
+    vision_step,
+)
 
 
 def digest(values):

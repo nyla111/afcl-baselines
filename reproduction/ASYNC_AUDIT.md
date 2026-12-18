@@ -1,6 +1,6 @@
 # LoRM, CA²FL and FADAS reproduction notes
 
-17 December 2026 · [Progress overview](PROGRESS.md) · [Release checks](release_checks.json) · [CA²FL training checks](ca2fl_checks.json) · [Figure readings](plot_checks.json)
+17 December 2026 · [Progress overview](PROGRESS.md) · [Release checks](diagnostics/release_checks.json) · [CA²FL training checks](ca2fl/ca2fl_checks.json) · [Figure readings](diagnostics/plot_checks.json)
 
 **CA²FL completed two 500-round ResNet-18 runs with substantial accuracy gaps. FADAS matched all three published large-delay statistics.** The tests below use each paper's settings where available. None changes the common benchmark.
 
@@ -52,7 +52,7 @@ The [CIFAR-100 loader](https://github.com/aimagelab/fed-mammoth/blob/6d57b5d361f
 
 ## CA2FL
 
-We could not verify a public author release from the [paper](https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf) or the [first author's publication links](https://yujiaw98.github.io/). The [implementation](ca2fl.py) is our reconstruction of Algorithm 2. Any differences in the reconstructed pipeline remain our responsibility until independently resolved.
+We could not verify a public author release from the [paper](https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf) or the [first author's publication links](https://yujiaw98.github.io/). The [implementation](ca2fl/ca2fl.py) is our reconstruction of Algorithm 2. Any differences in the reconstructed pipeline remain our responsibility until independently resolved.
 
 **CIFAR-100.** Table 2 reports ResNet-18 mean test accuracy and standard deviation across the final five rounds. The small classifier used for the 500-round checks was trained on real images with 4 × 4 pooled RGB features and a constant feature. The test split stayed unused.
 
@@ -85,17 +85,17 @@ On 17 December 2026 free Colab rejected both T4 and TPU requests at the account 
 | 0.1 | 10 | 9,514 | 790.5 | 0.737672 |
 | 0.01 | 10 | 8,902 | 767.7 | 0.762359 |
 
-Both 628,332,412-byte files were downloaded and verified against SHA-256 digests computed on Colab. The [offline verifier](verify_ca2fl_round.py) recomputed the cache sum and server state exactly from the starting model and saved deltas. [Aggregate results](ca2fl_round1.json) include provenance and norms. The private checkpoint files stay outside Git.
+Both 628,332,412-byte files were downloaded and verified against SHA-256 digests computed on Colab. The [offline verifier](ca2fl/verify_ca2fl_round.py) recomputed the cache sum and server state exactly from the starting model and saved deltas. [Aggregate results](ca2fl/ca2fl_round1.json) include provenance and norms. The private checkpoint files stay outside Git.
 
 Client 49's update norms were 1.325240 and 1.994713 on Colab, versus 1.33269 and 2.01058 on the earlier local CPU stack. The partition, example counts and schedule agree. Exact numerical equivalence between the two environments is unresolved. The runs continue from the Colab states. No old update was substituted.
 
-For a private resumption, run `python -m reproduction.verify_ca2fl_round CHECKPOINT_DIRECTORY` and `python reproduction/build_ca2fl_notebook.py CA2FL_Resume.ipynb`. The [builder](build_ca2fl_notebook.py) packages the training code and the two expected checksums, with no embedded weights or credentials. It checks for a GPU and verifies both input files before training. The [runner](ca2fl.py) also supports `--resume`, `--checkpoint` and `--stop-after`. Use a fresh destination for each segment and retain the planned 500 rounds. Each checkpoint contains the model, live pull history, client cache, running sum, protocol and trace. Later minibatches are regenerated from the seed, round and client. The full metric uses rounds 496–500 only. Report both sample and population deviations until the paper's convention is resolved.
+For a private resumption, run `python -m reproduction.ca2fl.verify_ca2fl_round CHECKPOINT_DIRECTORY` and `python reproduction/ca2fl/build_ca2fl_notebook.py CA2FL_Resume.ipynb`. The [builder](ca2fl/build_ca2fl_notebook.py) packages the training code and the two expected checksums, with no embedded weights or credentials. It checks for a GPU and verifies both input files before training. The [runner](ca2fl/ca2fl.py) also supports `--resume`, `--checkpoint` and `--stop-after`. Use a fresh destination for each segment and retain the planned 500 rounds. Each checkpoint contains the model, live pull history, client cache, running sum, protocol and trace. Later minibatches are regenerated from the seed, round and client. The full metric uses rounds 496–500 only. Report both sample and population deviations until the paper's convention is resolved.
 
 ### GPU continuation
 
 The private Kaggle version 2 batch completed both runs in 4 h 6 min 23 s on the free T4 ×2 allocation. The [original runner](https://github.com/nyla111/afcl-baselines/blob/5453da24684915f2ad019c6ffdbb57f94f4fa313/reproduction/ca2fl.py) used one CUDA device and PyTorch 2.11.0+cu130 with NumPy 2.1.3. Both checkpoint hashes matched before training. For α = 0.1, the final client at round 2 was 86 with 850 examples. The first observed GPU checkpoint was round 25 with 10,150 example visits and an update norm of 0.749345. The rolling snapshots saved with both completed jobs contain round 475. The original CPU checkpoints remain separate.
 
-**Results for seed 0.** Each split trained for 500 rounds including round 1 on CPU, with 5,000 accepted updates from 100 clients. All 1,000 recorded buffers matched the planned participant IDs, pull versions and example counts. The [independent report](report_ca2fl.py) verified the evaluation window and recomputed the following results from 10,000 test images per round. The [saved aggregates](ca2fl_full.json) include hashes of the local JSON trace copies, each stored with a trailing newline.
+**Results for seed 0.** Each split trained for 500 rounds including round 1 on CPU, with 5,000 accepted updates from 100 clients. All 1,000 recorded buffers matched the planned participant IDs, pull versions and example counts. The [independent report](ca2fl/report_ca2fl.py) verified the evaluation window and recomputed the following results from 10,000 test images per round. The [saved aggregates](ca2fl/ca2fl_full.json) include hashes of the local JSON trace copies, each stored with a trailing newline.
 
 | α | Correct predictions in order, rounds 496–500 | Mean | Population SD | Sample SD | Paper mean ± SD | Observed minus paper |
 |---|---|---:|---:|---:|---:|---:|
@@ -108,7 +108,7 @@ The deviations measure variation over the last five rounds of one trajectory. Th
 
 **Our evaluation choices affect accuracy.** In the first run, each client reset its batch normalization (BN) statistics and updated them on its own data. The server averaged the floating-point buffers of only the ten most recent contributors for evaluation. We tested that convention after observing the accuracy gap. This follow-up is exploratory.
 
-We replayed rounds 476–500 from each original round-475 checkpoint, then compared two copies of each global model in rounds 496–500. The control retained the original evaluation. The [diagnostic](ca2fl_bn.py) recomputed only BN statistics on a separate copy, using 50 batches of 100 unlabeled training images from a seed-0 permutation. The IDs and order were fixed across splits and rounds. All trained parameters were identical within each pair. Test images did not contribute to the statistics.
+We replayed rounds 476–500 from each original round-475 checkpoint, then compared two copies of each global model in rounds 496–500. The control retained the original evaluation. The [diagnostic](ca2fl/ca2fl_bn.py) recomputed only BN statistics on a separate copy, using 50 batches of 100 unlabeled training images from a seed-0 permutation. The IDs and order were fixed across splits and rounds. All trained parameters were identical within each pair. Test images did not contribute to the statistics.
 
 | α | Replay control | Pooled training BN | Paired change | Remaining gap below paper |
 |---|---:|---:|---:|---:|
@@ -117,39 +117,39 @@ We replayed rounds 476–500 from each original round-475 checkpoint, then compa
 
 The change was positive in all ten pairs. Centralized access to 5,000 training inputs changes the federated data policy. **Keep the original 34.166% and 10.692% as the primary observations.** Neither the diagnostic scores nor the controls replace them. There is no evidence that the authors used this calibration procedure. Without an identified author implementation, the remaining discrepancy cannot be attributed to a release defect.
 
-The [trace comparison](report_ca2fl_probe.py) verified identical first 475 rows, all client IDs, pull versions and per-round image counts. The replay did not reproduce the exact numerical trajectory. No update norm matched exactly over the last 25 rounds in either split. The largest absolute norm differences were 0.00659 and 0.09862 respectively. The replay means using the original evaluation differed by +0.012 and +0.138 pp. We did not isolate the source of this numerical variation. The paired changes above use only the replay controls.
+The [trace comparison](ca2fl/report_ca2fl_probe.py) verified identical first 475 rows, all client IDs, pull versions and per-round image counts. The replay did not reproduce the exact numerical trajectory. No update norm matched exactly over the last 25 rounds in either split. The largest absolute norm differences were 0.00659 and 0.09862 respectively. The replay means using the original evaluation differed by +0.012 and +0.138 pp. We did not isolate the source of this numerical variation. The paired changes above use only the replay controls.
 
-[Counts and paired differences](ca2fl_paired.json) · [Private notebook builder](build_ca2fl_probe.py)
+[Counts and paired differences](ca2fl/ca2fl_paired.json) · [Private notebook builder](ca2fl/build_ca2fl_probe.py)
 
-To repeat the diagnostic, build a separate notebook with `python -m reproduction.build_ca2fl_probe CA2FL_BN_Check.ipynb` and attach the four original output files as private inputs. The runner expects the recorded round-475 checkpoint sizes. To verify the saved evidence, put both original final JSON files and both diagnostic JSON files in the same directory and run `python -m reproduction.report_ca2fl_probe DIRECTORY`. Recorded file hashes refer to the local JSON copies with a trailing newline.
+To repeat the diagnostic, build a separate notebook with `python -m reproduction.ca2fl.build_ca2fl_probe CA2FL_BN_Check.ipynb` and attach the four original output files as private inputs. The runner expects the recorded round-475 checkpoint sizes. To verify the saved evidence, put both original final JSON files and both diagnostic JSON files in the same directory and run `python -m reproduction.ca2fl.report_ca2fl_probe DIRECTORY`. Recorded file hashes refer to the local JSON copies with a trailing newline.
 
 ## Verify
 
-Use Python 3.12 and the [CPU dependencies](../requirements.txt) from the repository root. The [source check](release_checks.py) verifies Git blob hashes before executing selected FADAS scheduling statements in a controlled environment. The [plot check](plot_checks.py) verifies the paper hashes before reading vector paths. Use fresh ignored directories for these commands.
+Use Python 3.12 and the [CPU dependencies](../requirements.txt) from the repository root. The [source check](diagnostics/release_checks.py) verifies Git blob hashes before executing selected FADAS scheduling statements in a controlled environment. The [plot check](diagnostics/plot_checks.py) verifies the paper hashes before reading vector paths. Use fresh ignored directories for these commands.
 
 ```bash
 git clone --no-checkout https://github.com/aimagelab/fed-mammoth.git .working/lorm
 git clone --no-checkout https://github.com/yujiaw98/FADAS.git .working/fadas
-python reproduction/release_checks.py
+python reproduction/diagnostics/release_checks.py
 python -m pip install pymupdf==1.26.7
 curl -fL https://proceedings.iclr.cc/paper_files/paper/2024/file/464c70add1e8119c4301de4e1dde17b4-Paper-Conference.pdf -o .working/ca.pdf
 curl -fL https://proceedings.iclr.cc/paper_files/paper/2025/file/d79b8c42f61b51722992705022134ef3-Paper-Conference.pdf -o .working/lo.pdf
-python reproduction/plot_checks.py
+python reproduction/diagnostics/plot_checks.py
 python -m unittest discover -s tests -v
 ```
 
-For the two training traces and the first-client ResNet-18 checks, use the following commands. The results directory retains the local traces. [Summary verification](ca2fl_checks.py) checks the event and partition hashes and compares with the recorded CPU results. Floating-point norms can vary across machines.
+For the two training traces and the first-client ResNet-18 checks, use the following commands. The results directory retains the local traces. [Summary verification](ca2fl/ca2fl_checks.py) checks the event and partition hashes and compares with the recorded CPU results. Floating-point norms can vary across machines.
 
 ```bash
-python reproduction/ca2fl.py --download --alpha 0.1 --output results/ca2fl_0.1.json
-python reproduction/ca2fl.py --alpha 0.01 --output results/ca2fl_0.01.json
-python -m reproduction.ca2fl_checks
+python reproduction/ca2fl/ca2fl.py --download --alpha 0.1 --output results/ca2fl_0.1.json
+python reproduction/ca2fl/ca2fl.py --alpha 0.01 --output results/ca2fl_0.01.json
+python -m reproduction.ca2fl.ca2fl_checks
 ```
 
 To repeat full training from scratch use `--model resnet18`, a suitable device and a separate output file for each split. It needs approximately five million training example visits per setting plus a cache of 100 parameter deltas.
 
-Use the [independent report](report_ca2fl.py) on each completed trace. It checks 500 rounds, all scheduled clients and pull versions, the first update norm and total example visits. It also checks that only rounds 496–500 have test counts and recomputes the statistics from those counts. A positive gap means the observed mean exceeds the published mean. A successful trace check does not validate the reconstruction assumptions.
+Use the [independent report](ca2fl/report_ca2fl.py) on each completed trace. It checks 500 rounds, all scheduled clients and pull versions, the first update norm and total example visits. It also checks that only rounds 496–500 have test counts and recomputes the statistics from those counts. A positive gap means the observed mean exceeds the published mean. A successful trace check does not validate the reconstruction assumptions.
 
 ```bash
-python -m reproduction.report_ca2fl ca2fl_010_final.json ca2fl_001_final.json
+python -m reproduction.ca2fl.report_ca2fl ca2fl_010_final.json ca2fl_001_final.json
 ```

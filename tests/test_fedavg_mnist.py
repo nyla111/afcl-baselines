@@ -6,8 +6,14 @@ import unittest
 import torch
 from torch import nn
 
-from reproduction.fedavg_mnist import average, count, crossing, initialize, schedule
-from reproduction.report_mnist import PUBLISHED, read, summarize
+from reproduction.mnist.fedavg_mnist import (
+    average,
+    count,
+    crossing,
+    initialize,
+    schedule,
+)
+from reproduction.mnist.report_mnist import PUBLISHED, read, summarize
 
 
 class FedAvgPaperTest(unittest.TestCase):
@@ -46,7 +52,7 @@ class FedAvgPaperTest(unittest.TestCase):
         repeats = {}
         for sampled, rows in schedule(0, 10, 5):
             self.assertEqual(len(sampled.unique()), 10)
-            for key, batch in zip(sampled.tolist(), rows):
+            for key, batch in zip(sampled.tolist(), rows, strict=True):
                 permuted = batch.flatten().sort().values
                 self.assertTrue(
                     torch.equal(repeats.setdefault(key, permuted), permuted)
@@ -58,7 +64,7 @@ class FedAvgPaperTest(unittest.TestCase):
         y = torch.randint(10, (2, 60, 10))
         result = average(params, x, y, 0.03)
         locals_ = []
-        for images, labels in zip(x, y):
+        for images, labels in zip(x, y, strict=True):
             model = nn.Sequential(
                 nn.Linear(784, 200),
                 nn.ReLU(),
@@ -67,16 +73,18 @@ class FedAvgPaperTest(unittest.TestCase):
                 nn.Linear(200, 10),
             ).double()
             with torch.no_grad():
-                for p, v in zip(model.parameters(), params):
+                for p, v in zip(model.parameters(), params, strict=True):
                     p.copy_(v.t())
             optimizer = torch.optim.SGD(model.parameters(), lr=0.03)
-            for batch, truth in zip(images, labels):
+            for batch, truth in zip(images, labels, strict=True):
                 optimizer.zero_grad()
                 nn.functional.cross_entropy(model(batch), truth).backward()
                 optimizer.step()
             locals_.append([v.detach().t().clone() for v in model.parameters()])
         with torch.no_grad():
-            for p, pair, v in zip(model.parameters(), zip(*locals_), result):
+            for p, pair, v in zip(
+                model.parameters(), zip(*locals_, strict=True), result, strict=True
+            ):
                 expected = torch.stack(pair).mean(0)
                 torch.testing.assert_close(v, expected, atol=1e-10, rtol=1e-10)
                 p.copy_(expected.t())

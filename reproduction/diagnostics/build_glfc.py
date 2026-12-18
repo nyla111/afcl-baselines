@@ -5,7 +5,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from reproduction.build_ca2fl_notebook import cell
+from reproduction.ca2fl.build_ca2fl_notebook import cell
 
 REV = "11e161a9d57ecd14126201b7bd9a424137749ee5"
 TREE = "a1b704432a4335ddc1cd3748a91a8e74e818dd47"
