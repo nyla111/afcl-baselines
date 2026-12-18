@@ -80,20 +80,30 @@ Use a randomly initialized torchvision ResNet-18 with a shared seven-class head,
 
 ### PACS training results
 
-[Live counts](special_log.json) · [Independent calculation](report_special.py) · [Exact training revision](https://github.com/nyla111/afcl-baselines/blob/6e577881ac9319d102c110d09ec381d565f6d787/reproduction/special_pacs.py)
+[Training log counts](special_log.json) · [Combined seed records](special_pacs.json) · [Independent calculation](report_special.py) · [Exact training revision](https://github.com/nyla111/afcl-baselines/blob/6e577881ac9319d102c110d09ec381d565f6d787/reproduction/special_pacs.py)
 
-The private Kaggle run used the free T4 pair for seeds 25 and 225 in parallel, followed by seed 2025. Both completed seeds ran all 120 rounds. Only the first evaluation of seed 2025 has been verified from the log. Retrieve the saved files before considering another run. The job may have advanced further.
+**The three-seed run missed Table 1 accuracy by 19.98 percentage points.** Mean backward transfer was 1.21 points less negative than reported. This is an independent paper reconstruction. The separate standardized benchmark is unchanged.
+
+The private Kaggle run used the free T4 pair for seeds 25 and 225 in parallel, followed by seed 2025. Version 1 finished in 1 h 35 min 22 s. All seeds completed 120 rounds each. We verified the saved records against the three final log entries, replayed all 360 client draws (1,440 client updates) and rebuilt the 12 partitions from the checksum-verified PACS file. Every split hash matched. The training environment used PyTorch 2.11.0+cu130, torchvision 0.26.0+cu130 and NumPy 2.1.3.
 
 | Seed | Final ACC | BWT, points | Mean when each of the first three domains was first learned |
 |---|---:|---:|---:|
 | 25 | 24.43% | −12.45 | 35.43% |
 | 225 | 24.02% | −9.63 | 32.47% |
-| 2025 | Pending | Pending | Pending. First Sketch test 325/786. |
+| 2025 | 27.47% | −9.26 | 36.46% |
+| Reconstruction, mean ± sample SD | 25.31 ± 1.89% | −10.45 ± 1.75 | 34.78% |
 | Paper, three seeds | 45.29% | −11.66 | Approximately 55.89% implied by Tables 1 and 11 |
 
-Both complete seeds fall short **at acquisition**. Eq. 10 gives the mean initial accuracy of the first three tasks by subtracting BWT from their mean final accuracy. The paper implies (37.61 + 42.55 + 52.53) / 3 + 11.66 = 55.89%. A similar BWT can coexist with much weaker initial learning. The data do not isolate which reconstruction choices account for this. No verified original training release was available.
+All three seeds fall short **at acquisition**. Eq. 10 gives the mean initial accuracy of the first three tasks by subtracting BWT from their mean final accuracy. The paper implies (37.61 + 42.55 + 52.53) / 3 + 11.66 = 55.89%. Our corresponding mean was 34.78%, a gap of about 21.11 points. This rules out forgetting alone as an explanation for the low final score. The data do not isolate which reconstruction choices account for the discrepancy. No verified original training release was available.
 
-Each entry in the triangular matrices is a correct count and test size, evaluated on all seen domains after a task. The verifier recomputes scores as exact fractions and checks the floating-point values in the log. It excludes incomplete seeds from endpoint calculations. With full exports, it also checks all client draws and optionally rebuilds every split from the pinned data. No common benchmark result is inferred.
+| PACS domain | Immediately after training | Final | Paper Table 11 final | Final difference, points |
+|---|---:|---:|---:|---:|
+| Sketch | 36.30% | 19.25% | 37.61% | −18.36 |
+| Cartoon | 34.12% | 23.03% | 42.55% | −19.52 |
+| Photo | 33.93% | 30.73% | 52.53% | −21.80 |
+| Art Painting | 28.21% | 28.21% | 48.48% | −20.27 |
+
+Each entry in the triangular matrices is a correct count and test size, evaluated on all seen domains after a task. The verifier recomputes scores as exact fractions and checks the floating-point values in the log. Run `python -m reproduction.report_special` offline to compare the logs with the saved records and replay the draws. With PyArrow installed, add `--data .working/pacs.parquet` to rebuild every split using the original [PACS Parquet file](https://huggingface.co/datasets/flwrlabs/pacs/blob/394113073258ead631f617d2e13bb377c0715c4b/data/train-00000-of-00001.parquet).
 
 ## Rerun
 

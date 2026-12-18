@@ -165,7 +165,22 @@ class PaperProtocols(unittest.TestCase):
         rows = report.check_observations(observations)
         self.assertAlmostEqual(rows[0]["acc"], 24.4290087376)
         self.assertAlmostEqual(rows[1]["bwt"], -9.629426298)
-        self.assertNotIn("acc", rows[2])
-        observations[2]["acc_bwt"] = [0, 0]
+        self.assertAlmostEqual(rows[2]["acc"], 27.4707756072)
+        observations[2]["counts"] = observations[2]["counts"][:1]
         with self.assertRaises(ValueError):
             report.check_observations(observations)
+        del observations[2]["acc_bwt"]
+        self.assertNotIn("acc", report.check_observations(observations)[2])
+
+    def test_pacs_exports(self):
+        path = Path(report.__file__).with_name("special_pacs.json")
+        rows = json.loads(path.read_bytes())
+        events = json.loads(path.with_name("special_log.json").read_bytes())[
+            "observations"
+        ]
+        for row, event in zip(rows, events, strict=True):
+            self.assertEqual({key: row[key] for key in event}, event)
+        result = report.summarize(rows)
+        self.assertEqual(sum(r["client_updates"] for r in result["runs"]), 1440)
+        self.assertAlmostEqual(result["acc"]["mean"], 25.3058590361)
+        self.assertAlmostEqual(result["bwt"]["mean"], -10.4463231006)

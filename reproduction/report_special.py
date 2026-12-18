@@ -148,20 +148,18 @@ if __name__ == "__main__":
         "--data", type=Path, help="Optional original PACS Parquet to verify all splits"
     )
     parser.add_argument(
-        "--records", type=Path, help="Combined full GPU exports, in seed order"
+        "--records",
+        type=Path,
+        default=Path(__file__).with_name("special_pacs.json"),
+        help="Combined full GPU exports, in seed order",
     )
     args = parser.parse_args()
     events = json.loads(Path(__file__).with_name("special_log.json").read_bytes())[
         "observations"
     ]
-    checked = check_observations(events)
-    if args.records:
-        records = json.loads(args.records.read_bytes())
-        for event, record in zip(events, records, strict=True):
-            if record["counts"][: len(event["counts"])] != event["counts"]:
-                raise ValueError("Export disagrees with live event counts")
-        print(json.dumps(summarize(records, args.data), indent=2))
-    elif args.data:
-        parser.error("--data requires full --records with partition hashes")
-    else:
-        print(json.dumps(checked, indent=2))
+    check_observations(events)
+    records = json.loads(args.records.read_bytes())
+    for event, record in zip(events, records, strict=True):
+        if any(record[k] != event[k] for k in ("seed", "counts", "acc_bwt")):
+            raise ValueError("Export disagrees with live event counts or metrics")
+    print(json.dumps(summarize(records, args.data), indent=2))
