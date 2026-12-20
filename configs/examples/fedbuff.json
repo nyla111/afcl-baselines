@@ -1,0 +1,16 @@
+{
+  "method": "fedbuff",
+  "parameters": {
+    "algo": "fedbuff",
+    "dataset": "fake",
+    "n_clients": 500,
+    "concurrency": 100,
+    "K": 10,
+    "eta_l": 0.1,
+    "eta_g": 0.3,
+    "max_trips": 3000,
+    "eval_every": 1000,
+    "kill_at": 0,
+    "stop_at_target": 0
+  }
+}

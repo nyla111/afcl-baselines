@@ -135,7 +135,8 @@
     "label": "FedBuff",
     "role": "Buffered aggregation",
     "protocol": "asynchronous-fl",
-    "paper": "https://proceedings.mlr.press/v151/nguyen22b.html"
+    "paper": "https://proceedings.mlr.press/v151/nguyen22b.html",
+    "adapter": "fedbuff.adapter"
   },
   {
     "id": "fedasync",
