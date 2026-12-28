@@ -1,0 +1,74 @@
+[
+  {
+    "alpha": 0.1,
+    "trace_file_sha256": "53cc345b5d12d1519648bca8df67f61517b0bad50618f9494cf482fbd6f44c8a",
+    "rounds_identical_before_replay": 475,
+    "replayed_update_norm_exact_matches": 0,
+    "max_absolute_update_norm_change": 0.006591200828552246,
+    "original_percent": 34.166,
+    "replay_correct_counts": [
+      3548,
+      3420,
+      3494,
+      3293,
+      3334
+    ],
+    "replay_percent": 34.178,
+    "diagnostic_correct_counts": [
+      3922,
+      3900,
+      3917,
+      3916,
+      3836
+    ],
+    "diagnostic_percent": 38.982,
+    "diagnostic_population_sd_pp": 0.31965,
+    "paired_differences_pp": [
+      3.74,
+      4.8,
+      4.23,
+      6.23,
+      5.02
+    ],
+    "paired_mean_difference_pp": 4.804,
+    "diagnostic_minus_paper_pp": -20.518,
+    "pooled_training_inputs": 5000,
+    "paper_match_certified": false
+  },
+  {
+    "alpha": 0.01,
+    "trace_file_sha256": "495157e2526168fcc470b9274f475a228f8648dad9ad9937d8f78c5088c9dbbe",
+    "rounds_identical_before_replay": 475,
+    "replayed_update_norm_exact_matches": 0,
+    "max_absolute_update_norm_change": 0.09861946105957031,
+    "original_percent": 10.692,
+    "replay_correct_counts": [
+      1375,
+      1227,
+      1093,
+      1105,
+      615
+    ],
+    "replay_percent": 10.83,
+    "diagnostic_correct_counts": [
+      2183,
+      2053,
+      2232,
+      2253,
+      1818
+    ],
+    "diagnostic_percent": 21.078,
+    "diagnostic_population_sd_pp": 1.607176,
+    "paired_differences_pp": [
+      8.08,
+      8.26,
+      11.39,
+      11.48,
+      12.03
+    ],
+    "paired_mean_difference_pp": 10.248,
+    "diagnostic_minus_paper_pp": -16.222,
+    "pooled_training_inputs": 5000,
+    "paper_match_certified": false
+  }
+]

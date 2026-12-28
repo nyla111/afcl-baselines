@@ -1,0 +1,155 @@
+{
+  "glfc": {
+    "revision": "11e161a9d57ecd14126201b7bd9a424137749ee5",
+    "rates_and_epoch_counts": [
+      [
+        2.0,
+        100
+      ],
+      [
+        0.4,
+        20
+      ],
+      [
+        2.0,
+        30
+      ],
+      [
+        0.08,
+        10
+      ],
+      [
+        2.0,
+        20
+      ],
+      [
+        0.016,
+        20
+      ]
+    ],
+    "differing_epochs": 500,
+    "total": 2000
+  },
+  "nccl": "6788abc122f801d9eb4939e0de0717e95ab43040",
+  "refed": {
+    "training_indices": [
+      0,
+      63
+    ],
+    "epochs": 40,
+    "capacity": 16,
+    "adapter": [
+      7,
+      1,
+      38,
+      57,
+      9,
+      28,
+      61,
+      62,
+      41,
+      53,
+      2,
+      37,
+      11,
+      8,
+      5,
+      3
+    ],
+    "equations_4_5": [
+      7,
+      1,
+      38,
+      57,
+      9,
+      28,
+      61,
+      41,
+      62,
+      37,
+      53,
+      2,
+      11,
+      3,
+      8,
+      5
+    ],
+    "overlap": 16,
+    "changed_capacities": [
+      8,
+      10,
+      11,
+      14,
+      15,
+      18,
+      19,
+      20,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      32,
+      50,
+      51,
+      59,
+      60,
+      61
+    ],
+    "changed_weights_only": [
+      8,
+      10,
+      11,
+      14,
+      15,
+      18,
+      19,
+      20,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      32,
+      50,
+      51,
+      59,
+      60,
+      61
+    ]
+  },
+  "rc_fcl": {
+    "tau": 0.4,
+    "epsilon": 0.05,
+    "printed_objective": 0.4146573590279973,
+    "printed_margin": 0.014657359027997252,
+    "adapter_cost": 0.3799999999999999,
+    "adapter_margin": 0.0
+  },
+  "special": {
+    "project_updates": 80,
+    "max_error": 4.440892098500626e-16,
+    "vlcs": {
+      "min_sizes": [
+        1762,
+        2244,
+        1838,
+        2241
+      ],
+      "minimum_total": 8085,
+      "dataset_images": 7486
+    }
+  },
+  "pfeddil": {
+    "default_domainnet": 0.5,
+    "table3_domainnet": 0.8,
+    "first_client": 0.7,
+    "pooled": 0.4
+  }
+}

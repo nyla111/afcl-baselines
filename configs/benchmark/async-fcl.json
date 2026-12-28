@@ -1,0 +1,31 @@
+{
+  "status": "draft",
+  "protocol": "asynchronous-task-arrival",
+  "training_data_hash": null,
+  "split_hash": null,
+  "checkpoint_hash": null,
+  "task_order": null,
+  "availability_trace_hash": null,
+  "client_work": null,
+  "task_id_at_train": null,
+  "task_id_at_test": null,
+  "primary_metric": null,
+  "also_report": [
+    "task_aware",
+    "released_classes",
+    "global_head",
+    "class_macro",
+    "client_task_coverage",
+    "applied_uploads",
+    "rejected_uploads",
+    "replay_examples",
+    "traffic_bytes"
+  ],
+  "client_memory_bytes": null,
+  "partial_buffers": null,
+  "validation_rule": null,
+  "development_seeds": [],
+  "evaluation_seeds": [],
+  "tuning_budget": null,
+  "method_overrides": {}
+}
