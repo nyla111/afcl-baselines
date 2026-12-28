@@ -43,6 +43,12 @@ The [CA²FL example](configs/examples/ca2fl.json) runs five rounds using pooled 
 python -m afcl run ca2fl --config configs/examples/ca2fl.json --seed 0
 ```
 
+The [FedBuff example](configs/examples/fedbuff.json) checks the asynchronous simulator on synthetic images in about a minute. The same adapter runs FedAsync, FedAvg, FedAvgM and FedProx through `algo`. See the [CIFAR-10 results and open discrepancies](baselines/fedbuff/README.md). [History checks](reproduction/public_histories.py) recompute the logged crossings.
+
+```bash
+python -m afcl run fedbuff --config configs/examples/fedbuff.json --seed 0
+```
+
 Use `--output results/my-new-run` for a fresh destination. Config runs store the input snapshot, seed, status, stdout, method artifacts and summary. The check verifies the recorded adapter, completion and config and summary hashes. Paper verification uses the linked experiment reports.
 
 ### Synthetic CPU checks
@@ -53,7 +59,7 @@ Use `--output results/my-new-run` for a fresh destination. Config runs store the
 | Asynchronous concept drift | `rc-fcl` | Separate drift and forgetting semantics. |
 | Synchronized stream | `fedavg`, `fedavg-replay`, `fot`, `fedssi`, `re-fed`, `fedcbdr`, `fedweit`, `glfc`, `target`, `pfeddil`, `special` | Survey runner. The first command explicitly sets memory to zero. The second keeps NCCL’s exemplar replay. |
 | Fixed data | `fedavg-static` | Fixed-data sanity check. |
-| Catalog only in the CLI | FedBuff, FedAsync, FedSpace, Fed-CPrompt, FADAS, LoRM, Fed3R, FedNCM | [FedBuff and FedAsync history checks](reproduction/public_histories.py) read existing runs. Training integration is pending. |
+| Catalog only in the CLI | FedAsync, FedSpace, Fed-CPrompt, FADAS, LoRM, Fed3R, FedNCM | Training integration is pending. FedAsync is available as a comparator through the FedBuff config. |
 
 See [the registry](baselines/registry.json) for paper links. The 15 smoke configurations cover 13 distinct NCCL IDs. Plain FedAvg and the stress diagnostic are explicit variants. Different protocols and label spaces remain separate. Do not rank the synthetic results.
 

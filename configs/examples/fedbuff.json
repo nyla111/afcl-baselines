@@ -8,6 +8,7 @@
     "K": 10,
     "eta_l": 0.1,
     "eta_g": 0.3,
+    "lr_norm": 1,
     "max_trips": 3000,
     "eval_every": 1000,
     "kill_at": 0,

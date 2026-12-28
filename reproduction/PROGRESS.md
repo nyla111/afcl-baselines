@@ -78,7 +78,7 @@ python reproduction/mnist/report_mnist.py --build results --output results/check
 | FedBuff K=100 | 102.5 | 90, 120, 100 | 103.33 | +0.83 | +0.81% |
 | FedAsync within this comparison | 73.3 | 125, 135, 120 | 126.67 | +53.37 | +72.81% |
 
-Run `python reproduction/public_histories.py` to verify the pinned Git blobs and recompute the crossings. All use 5,000 clients, concurrency 1,000 and split seed 0. Evaluations occur every 5,000 trips. The [evaluation split is unresolved](RELEASES.md), including for K=100. FedAsync here is a comparator in the FedBuff study.
+Run `python reproduction/public_histories.py` to verify the pinned Git blobs and recompute the crossings. All use 5,000 clients, concurrency 1,000 and split seed 0. Evaluations occur every 5,000 trips. The [evaluation split is unresolved](RELEASES.md), including for K=100. FedAsync here is a comparator in the FedBuff study, logged with learning rate normalization on. With it off, the same study [reports 80.0](../baselines/fedbuff/README.md#results-thousand-client-trips-to-60-mean--std-over-3-seeds).
 
 ## Paper targets still open
 

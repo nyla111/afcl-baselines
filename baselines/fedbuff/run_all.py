@@ -5,9 +5,13 @@ Run the whole reproduction on a server, many runs in parallel.
   python run_all.py --phase 2 --jobs 16            # sweep around them (seed 0)
   python run_all.py --phase 3 --jobs 16            # seeds 1, 2 for the best of the sweep
   python run_all.py --phase 1 2 --jobs 16 --device cuda     # phases can be combined
+  python run_all.py --phase 1 --algos fedasync fedavgm fedavg fedprox --lr_norm 0
+                                                   # the baselines without LR-Norm
 
 Finished runs (results_v2/*.json) are skipped, so the command can simply be re-run
 after an interruption.  Logs: logs_v2/<run name>.log
+With --lr_norm 0 the defaults are results_nolrn/ and logs_nolrn/, because run names do
+not record LR-Norm and the two settings must not share a folder.
 """
 import argparse, glob, json, os, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -88,7 +92,8 @@ def to_argv(c, a):
     argv = [sys.executable, "fedbuff.py", "--algo", c["algo"], "--seed", str(c["seed"]),
             "--eta_l", repr(c["eta_l"]), "--eta_g", repr(c["eta_g"]), "--beta", str(c["beta"]),
             "--data_root", a.data_root, "--out", a.out, "--device", a.device,
-            "--threads", str(a.threads), "--max_trips", str(a.max_trips)]
+            "--threads", str(a.threads), "--max_trips", str(a.max_trips),
+            "--lr_norm", str(a.lr_norm)]
     if "K" in c:
         argv += ["--K", str(c["K"])]
     if "mu" in c:
@@ -103,11 +108,15 @@ def main():
     ap.add_argument("--threads", type=int, default=1, help="torch threads per run")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--data_root", default="data")
-    ap.add_argument("--out", default="results_v2")
-    ap.add_argument("--logs", default="logs_v2")
+    ap.add_argument("--algos", nargs="+", choices=list(PAPER), default=list(PAPER))
+    ap.add_argument("--lr_norm", type=int, choices=[0, 1], default=1)
+    ap.add_argument("--out", help="default: results_v2, or results_nolrn with --lr_norm 0")
+    ap.add_argument("--logs", help="default: logs_v2, or logs_nolrn with --lr_norm 0")
     ap.add_argument("--max_trips", type=int, default=600_000)
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args()
+    suffix = "v2" if a.lr_norm else "nolrn"
+    a.out, a.logs = a.out or f"results_{suffix}", a.logs or f"logs_{suffix}"
     os.makedirs(a.out, exist_ok=True); os.makedirs(a.logs, exist_ok=True)
 
     todo = []
@@ -115,6 +124,8 @@ def main():
         todo += {1: phase1, 2: phase2}[p]() if p in (1, 2) else phase3(a.out)
     seen, runs = set(), []
     for c in todo:
+        if c["algo"] not in a.algos:
+            continue
         n = name_of(c)
         if n in seen or os.path.exists(os.path.join(a.out, n + ".json")):
             continue

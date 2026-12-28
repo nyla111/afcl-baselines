@@ -2,7 +2,8 @@
 
 The training loop is the one used for the earlier CIFAR-10 reproduction
 (https://github.com/vumaikhanh/FedBuff-Reproduce, results_v2), copied unchanged
-in fedbuff.py. This adapter only maps a JSON config onto its command-line options.
+in fedbuff.py except for a `diverged` flag in the result. This adapter maps a JSON
+config onto its command-line options and rejects incomplete configs and diverged runs.
 """
 
 import json
@@ -17,6 +18,10 @@ ALLOWED = {
     "eval_every", "threads", "device",
 }
 
+# fedbuff.py's defaults are FedBuff's own values, so every method must state these explicitly.
+REQUIRED = ("eta_l", "eta_g", "lr_norm")
+EXTRA_REQUIRED = {"fedavgm": ("beta",), "fedprox": ("mu",)}
+
 
 def run(parameters, seed, output):
     unknown = set(parameters) - ALLOWED
@@ -24,8 +29,13 @@ def run(parameters, seed, output):
         raise ValueError(f"Unknown FedBuff options: {sorted(unknown)}")
     if "algo" not in parameters:
         raise ValueError("Set algo: fedbuff, fedasync, fedavg, fedavgm or fedprox")
+    needed = REQUIRED + EXTRA_REQUIRED.get(parameters["algo"], ())
+    missing = [key for key in needed if key not in parameters]
+    if missing:
+        raise ValueError(f"Set {', '.join(missing)} explicitly for {parameters['algo']}")
     argv = []
     for key, value in parameters.items():
+        value = int(value) if isinstance(value, bool) else value
         argv += [f"--{key}", str(value)]
     args = fedbuff.get_parser().parse_args(argv + ["--seed", str(seed), "--out", str(output)])
     # Same normalisation as fedbuff.py's own entry point.
@@ -34,6 +44,8 @@ def run(parameters, seed, output):
     if args.algo != "fedprox":
         args.mu = 0.0
     res = fedbuff.run(args)
+    if res["diverged"]:
+        raise ValueError(f"{args.algo} diverged after {res['history'][-1][0]} client trips")
     return {
         "algo": args.algo,
         "dataset": args.dataset,

@@ -275,6 +275,7 @@ def run(args):
                best_acc=max(a for _, _, a in h), final_acc=h[-1][2],
                staleness_mean=float(np.mean(st["stale"])) if st["stale"] else 0.0,
                concurrency_mean=float(np.mean(st["conc"])) if st["conc"] else args.concurrency,
+               diverged=not math.isfinite(srv.w.sum().item()),
                runtime_s=time.time() - t0)
     print(f"[done] {run_name(args)} trips_to_target={st['reached']} best={res['best_acc']:.4f} "
           f"({res['runtime_s']:.0f}s)", flush=True)

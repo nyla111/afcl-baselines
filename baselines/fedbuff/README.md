@@ -10,10 +10,11 @@
 
 | file | role |
 |---|---|
-| `fedbuff.py` | The simulator used for the reproduction. It is copied unchanged. |
-| `adapter.py` | Maps a JSON config onto `fedbuff.py`'s options for `python -m afcl run`. |
+| `fedbuff.py` | The simulator used for the reproduction. The training code is unchanged. The result now also records whether the run diverged. |
+| `adapter.py` | Maps a JSON config onto `fedbuff.py`'s options for `python -m afcl run`. `eta_l`, `eta_g` and `lr_norm` are required, plus `beta` for FedAvgM and `mu` for FedProx. A diverged run fails. |
 | `check_semantics.py` | The 16 original checks. Only the import line was changed, to `from baselines.fedbuff import fedbuff`. |
-| `run_all.py`, `summarize.py`, `prepare_data.py` | The original sweep runner, the table builder and the CIFAR-10 download script, copied unchanged. |
+| `run_all.py` | The original sweep runner, with added `--algos` and `--lr_norm` options. |
+| `summarize.py`, `prepare_data.py` | The table builder and the CIFAR-10 download script, copied unchanged. |
 
 ## Not the authors' code
 
@@ -31,7 +32,7 @@ The paper names no simulator and releases no code. `fedbuff.py` re-implements ea
   - `python run_all.py --phase 1 2 --device cuda --jobs 2`
   - `python run_all.py --phase 3 --device cuda --jobs 2`
   - `python summarize.py --results results_v2 --save report`
-- **Baselines without LR-Norm:** run the same commands with `--lr_norm 0 --out results_nolrn`.
+- **Baselines without LR-Norm:** `python run_all.py --phase 1 --algos fedasync fedavgm fedavg fedprox --lr_norm 0 --device cuda --jobs 2`. This writes to `results_nolrn/`.
 
 ## Results (thousand client trips to 60%, mean ± std over 3 seeds)
 
@@ -51,9 +52,9 @@ The relative costs against FedBuff K=10 match the paper for FedAsync (1.09×) an
 
 ## Discrepancies and changes
 
-1. **LR-Norm is applied to FedBuff only.** With LR-Norm on every method, FedAsync and FedAvgM are 2–3× slower than the paper. With it off for the baselines, they match. The paper does not say this; we infer it from these runs.
+1. **LR-Norm is applied to FedBuff only.** With LR-Norm on every method, FedAsync and FedAvgM are 2–3× slower than the paper. With it off for the baselines, they match. The paper does not say this; we infer it from these runs. The inference is limited: every client has 10 images and takes one step with B = 32, so LR-Norm only multiplies the client learning rate by 10/32. These runs cannot separate "LR-Norm on FedBuff only" from a learning rate that differs by a factor of 3.2.
 2. **The buffer is summed, not averaged.** We follow FLSim's `WEIGHTED_SUM`. A first version that averaged the buffer made FedBuff slower than FedAvgM.
-3. **FedAvg and FedProx are not reproduced.** They stay about 3× off, and the cause is unexplained.
+3. **FedAvg and FedProx are not reproduced.** No run reached 60% before the 600k-trip limit, so the gap is more than 1.55× for FedAvg and more than 2.05× for FedProx. The cause is unexplained.
 4. **FedBuff K=1** is 48% slower than the paper at the paper's η_g, and matches at η_g × 3.
 5. **Evaluation split.** We report accuracy on the 10,000 test images. The paper says "validation" accuracy, so its split is unresolved (see `reproduction/RELEASES.md`).
 6. **Hyperparameter search.** The paper tunes with Bayesian optimisation; we only sweep η_g along one dimension.
